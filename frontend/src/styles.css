@@ -261,3 +261,65 @@ td>b{font-size:13px}td small{font-size:10px}
  .sidebar-quick-create,.sidebar-insights,.sidebar-motto{display:none}
  .sidebar{gap:0}
 }
+
+/* Pragati visual refresh — warm sage, ivory and terracotta; no blue palette */
+.app:not(.dark){--bg:#f6f7f1;--surface:#fffefa;--text:#29352f;--muted:#7e8980;--line:#e7e9df;--soft:#f0f2e9;--purple:#718b68;--shadow:0 9px 28px rgba(51,69,47,.055);background:var(--bg);color:var(--text)}
+.app:not(.dark) .sidebar{background:linear-gradient(180deg,#f1f2e9 0%,#e9ede2 100%);color:#344338;border-right:1px solid #dfe4d8}
+.app:not(.dark) .brand>small{color:#7d897d}
+.app:not(.dark) .brand-symbol{background:linear-gradient(145deg,#fffaf0,#f3ead9);box-shadow:inset 0 0 0 1px #e3d6bc,0 7px 18px #69745b18}
+.app:not(.dark) .workspace{background:#fffdf7;border-color:#dfe5d8;box-shadow:0 5px 16px #68765a0c}
+.app:not(.dark) .workspace-icon{background:#dce8d5;color:#486044}
+.app:not(.dark) .workspace small,.app:not(.dark) .workspace>svg{color:#879284}
+.app:not(.dark) .nav-label{color:#879184}
+.app:not(.dark) .nav-item{color:#68766a}
+.app:not(.dark) .nav-item:hover{background:#e1e8dc;color:#344b39}
+.app:not(.dark) .nav-item.active{background:#dce8d5;color:#36533a;box-shadow:inset 3px 0 #78936b}
+.app:not(.dark) .nav-count{background:#e6ebdf;color:#62745f}
+.app:not(.dark) .sidebar nav{margin-bottom:30px}
+.app:not(.dark) .sidebar-quick-create{background:linear-gradient(145deg,#fffdf7,#f4f1e7);border-color:#e4dfd0;box-shadow:0 6px 18px #716b4d0c}
+.app:not(.dark) .sidebar-quick-head{color:#879184}
+.app:not(.dark) .sidebar-quick-head small{color:#6c9271}
+.app:not(.dark) .sidebar-create-button{background:linear-gradient(105deg,#748d68,#5f7955);border-color:#6f8964;box-shadow:0 5px 13px #5e76551c}
+.app:not(.dark) .sidebar-insights{background:#fffdf8;border-color:#e4e7dc}
+.app:not(.dark) .sidebar-insights-title{color:#7b8878}
+.app:not(.dark) .sidebar-insights-title svg{color:#c18a52}
+.app:not(.dark) .sidebar-insight-row{border-color:#edf0e8;color:#788478}
+.app:not(.dark) .sidebar-insight-row b{color:#3e5140}
+.app:not(.dark) .sidebar-motto{border-color:#dce2d6}
+.app:not(.dark) .sidebar-motto p{color:#7d897d}
+.app:not(.dark) .help-card{background:#fffdf7;border-color:#e2e5da}
+.app:not(.dark) .help-icon{color:#879d75}
+.app:not(.dark) .help-card b{color:#3e5140}
+.app:not(.dark) .help-card p{color:#7e897e}
+.app:not(.dark) .help-card button{color:#718b68}
+.app:not(.dark) .profile{border-color:#dce2d6}
+.app:not(.dark) .profile b{color:#3d4b40}
+.app:not(.dark) .profile small{color:#879184}
+.app:not(.dark) .avatar-purple,.app:not(.dark) .avatar-tiny{background:#e8eadb;color:#647b58}
+.app:not(.dark) .main{background:#f6f7f1}
+.app:not(.dark) .topbar,.app:not(.dark) .footer{background:#fffefa}
+.app:not(.dark) .footer{color:#8b9589}
+.app:not(.dark) .welcome-row h1,.app:not(.dark) .page-heading h1{color:#29382f}
+.app:not(.dark) .welcome-row h1 span{color:#bd8656}
+.app:not(.dark) .eyebrow{color:#8a9587}
+.app:not(.dark) .primary-button{background:#718b68;color:#fff;box-shadow:0 4px 10px #718b6828}
+.app:not(.dark) .primary-button:hover{background:#5e7956}
+.app:not(.dark) .text-button,.app:not(.dark) .status-banner button{color:#718b68}
+.app:not(.dark) .status-banner{background:linear-gradient(100deg,#f1f4e9,#fbf5ec);border-color:#e6e8d9;color:#425343}
+.app:not(.dark) .status-banner-icon{background:#e4ead9;color:#718b68}
+.app:not(.dark) .metric-icon.violet{background:#edf0e5;color:#718b68}
+.app:not(.dark) .metric-icon.blue{background:#f7eadf;color:#b77c52}
+.app:not(.dark) .metric-icon.amber{background:#f8f0df;color:#bd9452}
+.app:not(.dark) .metric-icon.red{background:#f8e9e4;color:#c87968}
+.app:not(.dark) .metric-value{color:#334238}
+.app:not(.dark) .panel-head h3{color:#344238}
+.app:not(.dark) .chart-bar{background:linear-gradient(180deg,#a9b99a,#718b68)}
+.app:not(.dark) .settings-icon{background:#e8eddf;color:#718b68}
+.app:not(.dark) .settings-field input:focus{border-color:#91a582;box-shadow:0 0 0 3px #91a58220}
+.app:not(.dark) .settings-toggle.on{background:#718b68}
+.app:not(.dark) .chart-line,.app:not(.dark) .progress-fill{background-color:#8ca47c}
+.app:not(.dark) .tag,.app:not(.dark) .status-pill{border-color:#e4e8dc}
+.app:not(.dark) .icon-button{background:#fffefa}
+.app:not(.dark) .danger-button{background:#fbefeb;color:#b86f60;border-color:#f0ded6}
+.app:not(.dark) .sidebar:after{border-color:#d5dece;opacity:.45}
+@media(max-width:760px){.app:not(.dark) .sidebar{background:#eef0e7}}
