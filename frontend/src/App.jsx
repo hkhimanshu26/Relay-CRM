@@ -48,7 +48,7 @@ function App() {
       if (requestsResult.status === 'fulfilled') {
         const nextRequests = Array.isArray(requestsResult.value) ? requestsResult.value : []
         setRequests(nextRequests)
-        if (selected) setSelected(nextRequests.find(r => r.id === selected.id) || null)
+        setSelected(current => current ? nextRequests.find(r => r.id === current.id) || null : null)
       } else {
         errors.push('Requests: ' + requestsResult.reason.message)
       }
@@ -63,8 +63,13 @@ function App() {
     } finally {
       setBusy(false)
     }
-  }, [api, selected])
-  useEffect(() => { refresh() }, [page])
+  }, [api])
+  useEffect(() => {
+    if (page !== 'Dashboard') return
+    refresh()
+    const interval = window.setInterval(refresh, 15000)
+    return () => window.clearInterval(interval)
+  }, [page, refresh])
   useEffect(() => {
     const onKey = e => {
       if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) { e.preventDefault(); searchRef.current?.focus() }
