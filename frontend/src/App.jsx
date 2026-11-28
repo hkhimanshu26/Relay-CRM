@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Activity, AlertCircle, ArrowDownToLine, Bell, Check, ChevronDown, CircleHelp, Clock3, Command, LayoutDashboard, ListTodo, Moon, MoreHorizontal, Plus, Search, Settings, Sun, Users, X, Menu, MessageSquare, CalendarDays, ArrowUpRight, GripVertical, Send, Trash2, Pencil, Kanban, TrendingUp } from 'lucide-react'
 
-const API = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')
+const API = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
 const STATUSES = ['Pending', 'In Progress', 'Completed']
 const priorities = ['Low', 'Medium', 'High']
 const initials = name => (name || '?').split(' ').map(x => x[0]).slice(0,2).join('').toUpperCase()
