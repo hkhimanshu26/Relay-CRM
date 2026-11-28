@@ -212,3 +212,27 @@ td>b{font-size:13px}td small{font-size:10px}
 .activity-row p{font-size:11px}.activity-row small{font-size:10px}
 @media(max-width:1100px){.sidebar{width:240px}}
 @media(max-width:760px){.sidebar{width:65px;padding:20px 8px}.brand{padding:0 8px 18px}.brand-symbol{width:40px;height:40px;flex-basis:40px;border-radius:12px}.brand-symbol svg{width:34px;height:34px}.brand>span,.brand>small,.workspace,.nav-label,.sidebar-motto{display:none}.sidebar nav{margin-top:24px}.sidebar-bottom .help-card{display:none}}
+
+/* Functional settings screen */
+.sidebar-motto span{display:none}
+.settings-page{max-width:1100px}
+.settings-panel{max-width:780px;padding:26px 28px}
+.settings-section-head{display:flex;align-items:center;gap:13px;margin-bottom:22px}
+.settings-section-head h3{font:700 15px Manrope,sans-serif;margin:0;color:var(--text)}
+.settings-section-head p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.settings-icon{width:40px;height:40px;border-radius:11px;background:#eaf0ff;color:#4268d4;display:grid;place-items:center}
+.dark .settings-icon{background:#293b60;color:#a9c2ff}
+.settings-field{display:block;max-width:470px;font-size:11px;font-weight:700;color:var(--text);margin:0 0 8px}
+.settings-field input{display:block;width:100%;margin-top:8px;padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font-size:13px;outline:none}
+.settings-field input:focus{border-color:#5879df;box-shadow:0 0 0 3px #5879df20}
+.settings-field small,.settings-theme-row small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:6px}
+.settings-divider{height:1px;background:var(--line);margin:25px 0}
+.settings-theme-row{display:flex;align-items:center;justify-content:space-between;max-width:470px;padding:5px 0}
+.settings-theme-row b{font-size:12px;color:var(--text)}
+.settings-toggle{width:44px;height:25px;border:0;border-radius:20px;background:#c5cad7;padding:3px;display:flex;align-items:center;transition:background .2s}
+.settings-toggle span{width:19px;height:19px;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0002;transition:transform .2s}
+.settings-toggle.on{background:#4169db}
+.settings-toggle.on span{transform:translateX(19px)}
+.settings-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.dark .settings-field input{background:#171d31}
+@media(max-width:760px){.settings-panel{padding:19px}.settings-actions{flex-wrap:wrap}}
