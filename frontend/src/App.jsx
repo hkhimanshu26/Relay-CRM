@@ -1,0 +1,205 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Activity, AlertCircle, ArrowDownToLine, Bell, Check, ChevronDown, CircleHelp, Clock3, Command, LayoutDashboard, ListTodo, Moon, MoreHorizontal, Plus, Search, Settings, Sun, Users, X, Menu, MessageSquare, CalendarDays, ArrowUpRight, GripVertical, Send, Trash2, Pencil, Kanban, TrendingUp } from 'lucide-react'
+
+const API = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '')
+const STATUSES = ['Pending', 'In Progress', 'Completed']
+const priorities = ['Low', 'Medium', 'High']
+const initials = name => (name || '?').split(' ').map(x => x[0]).slice(0,2).join('').toUpperCase()
+const dateLabel = value => value ? new Date(value).toLocaleDateString(undefined, { month:'short', day:'numeric' }) : 'No due date'
+const timeLabel = value => value ? new Date(value).toLocaleString(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) : ''
+
+function App() {
+  const [customers, setCustomers] = useState([])
+  const [requests, setRequests] = useState([])
+  const [dashboard, setDashboard] = useState(null)
+  const [page, setPage] = useState('Dashboard')
+  const [search, setSearch] = useState('')
+  const [selected, setSelected] = useState(null)
+  const [toast, setToast] = useState('')
+  const [dark, setDark] = useState(false)
+  const [modal, setModal] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const searchRef = useRef(null)
+
+  const notify = msg => { setToast(msg); window.clearTimeout(notify.timer); notify.timer = window.setTimeout(() => setToast(''), 3000) }
+  const api = useCallback(async (path, options={}) => {
+    const res = await fetch(`${API}${path}`, { ...options, headers:{'Content-Type':'application/json', ...(options.headers||{})} })
+    const data = res.headers.get('content-type')?.includes('application/json') ? await res.json() : await res.text()
+    if (!res.ok) throw new Error(data?.error || 'Something went wrong')
+    return data
+  }, [])
+  const refresh = useCallback(async () => {
+    setBusy(true)
+    try {
+      const [cs, rs, ds] = await Promise.all([api('/customers'), api('/requests'), api('/dashboard')])
+      setCustomers(cs); setRequests(rs); setDashboard(ds)
+      if (selected) setSelected(rs.find(r => r.id === selected.id) || null)
+    } catch (e) { notify(e.message) } finally { setBusy(false) }
+  }, [api, selected])
+  useEffect(() => { refresh() }, [])
+  useEffect(() => {
+    const onKey = e => {
+      if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) { e.preventDefault(); searchRef.current?.focus() }
+      if (e.key === 'Escape') { setSelected(null); setModal(null) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const filteredRequests = useMemo(() => requests.filter(r => `${r.title} ${r.customer_name} ${r.description}`.toLowerCase().includes(search.toLowerCase())), [requests, search])
+  const filteredCustomers = useMemo(() => customers.filter(c => `${c.name} ${c.email} ${c.organisation}`.toLowerCase().includes(search.toLowerCase())), [customers, search])
+
+  async function saveRequest(data, id) {
+    try {
+      await api(id ? `/requests/${id}` : '/requests', { method:id?'PUT':'POST', body:JSON.stringify(data) })
+      notify(id ? 'Request updated' : 'Request created'); setModal(null); await refresh()
+      if (id) setSelected(requests.find(r=>r.id===id) || null)
+    } catch(e) { notify(e.message) }
+  }
+  async function updateRequest(id, data) {
+    try { await api(`/requests/${id}`, {method:'PUT', body:JSON.stringify(data)}); await refresh(); notify('Request updated') }
+    catch(e) { notify(e.message) }
+  }
+  async function addNote(id, message) {
+    try { await api(`/requests/${id}/activity`, {method:'POST', body:JSON.stringify({message})}); await refresh(); notify('Note added') }
+    catch(e) { notify(e.message) }
+  }
+  async function saveCustomer(data, id) {
+    try { await api(id?`/customers/${id}`:'/customers', {method:id?'PUT':'POST', body:JSON.stringify(data)}); setModal(null); await refresh(); notify(id?'Customer updated':'Customer added') }
+    catch(e) { notify(e.message) }
+  }
+  async function deleteRequest(id) {
+    if (!confirm('Delete this service request?')) return
+    try { await api(`/requests/${id}`, {method:'DELETE'}); setSelected(null); await refresh(); notify('Request deleted') } catch(e) { notify(e.message) }
+  }
+  async function deleteCustomer(id) {
+    if (!confirm('Delete this customer?')) return
+    try { await api(`/customers/${id}`, {method:'DELETE'}); await refresh(); notify('Customer deleted') } catch(e) { notify(e.message) }
+  }
+  function exportCsv() { window.open(`${API}/export/requests.csv`, '_blank'); notify('CSV export started') }
+
+  return <div className={dark?'app dark':'app'}>
+    <aside className="sidebar">
+      <div className="brand"><div className="brand-mark">r</div><span>relay<span className="brand-dot">.</span></span></div>
+      <div className="workspace"><div className="workspace-icon">N</div><div><b>Northstar Studio</b><small>Workspace</small></div><ChevronDown size={15}/></div>
+      <div className="nav-label">WORKSPACE</div>
+      <nav>
+        <button className={page==='Dashboard'?'nav-item active':'nav-item'} onClick={()=>setPage('Dashboard')}><LayoutDashboard size={18}/>Dashboard</button>
+        <button className={page==='Requests'?'nav-item active':'nav-item'} onClick={()=>setPage('Requests')}><ListTodo size={18}/>Requests <span className="nav-count">{requests.length}</span></button>
+        <button className={page==='Board'?'nav-item active':'nav-item'} onClick={()=>setPage('Board')}><Kanban size={18}/>Board</button>
+        <button className={page==='Customers'?'nav-item active':'nav-item'} onClick={()=>setPage('Customers')}><Users size={18}/>Customers</button>
+      </nav>
+      <div className="sidebar-bottom">
+        <div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Visit our help center for tips and guides.</p><button onClick={()=>notify('Help center coming soon')}>Visit help center <ArrowUpRight size={13}/></button></div>
+        <button className="nav-item"><Settings size={18}/>Settings</button>
+        <div className="profile"><div className="avatar avatar-purple">HK</div><div><b>Himanshu Kumar</b><small>Workspace admin</small></div><MoreHorizontal size={18}/></div>
+      </div>
+    </aside>
+
+    <main className="main">
+      <header className="topbar">
+        <div className="breadcrumbs">Workspace <span>/</span> <b>{page}</b></div>
+        <div className="top-actions">
+          <div className="search-box"><Search size={16}/><input ref={searchRef} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search anything..."/><kbd>/</kbd></div>
+          <button className="icon-button" onClick={()=>setDark(!dark)} title="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button>
+          <button className="icon-button notification" onClick={()=>notify('You are all caught up')}><Bell size={18}/><i/></button>
+          <div className="avatar avatar-purple small-avatar">HK</div>
+        </div>
+      </header>
+
+      {page==='Dashboard' && <Dashboard dashboard={dashboard} requests={requests} customers={customers} setPage={setPage} setSelected={setSelected} />}
+      {page==='Board' && <Board requests={filteredRequests} onDrop={updateRequest} setSelected={setSelected} onNew={()=>setModal({type:'request'})}/>}
+      {page==='Requests' && <RequestsPage requests={filteredRequests} setSelected={setSelected} onNew={()=>setModal({type:'request'})} onExport={exportCsv} onDelete={deleteRequest} />}
+      {page==='Customers' && <CustomersPage customers={filteredCustomers} onNew={()=>setModal({type:'customer'})} onEdit={c=>setModal({type:'customer', item:c})} onDelete={deleteCustomer}/>}
+      <footer className="footer"><span>© 2026 Relay CRM</span><span>Made for teams that move work forward <span className="footer-heart">✦</span></span></footer>
+    </main>
+
+    {selected && <RequestDrawer request={requests.find(r=>r.id===selected.id)||selected} onClose={()=>setSelected(null)} onUpdate={updateRequest} onNote={addNote} onDelete={deleteRequest}/>}
+    {modal && <Modal type={modal.type} item={modal.item} customers={customers} onClose={()=>setModal(null)} onSave={modal.type==='request'?saveRequest:saveCustomer}/>}
+    {toast && <div className="toast"><Check size={17}/>{toast}<button onClick={()=>setToast('')}><X size={15}/></button></div>}
+    {busy && <div className="sync-indicator"><span/> Syncing</div>}
+  </div>
+}
+
+function Dashboard({dashboard:d, requests, customers, setPage, setSelected}) {
+  const total=d?.total_requests||0, max=Math.max(...(d?.trend||[]).map(x=>x.count),1)
+  const activityText = a => a.message
+  return <div className="content">
+    <div className="welcome-row"><div><div className="eyebrow">SATURDAY, YOUR WORKSPACE</div><h1>Good afternoon, Himanshu <span>✦</span></h1><p>Here’s what’s happening across your workspace today.</p></div><button className="primary-button" onClick={()=>setPage('Requests')}><Plus size={17}/> New request</button></div>
+    <div className="status-banner"><div className="status-banner-icon"><Activity size={19}/></div><div><b>{d?.pending||0} requests need your attention</b><p>You have {d?.in_progress||0} in progress and {d?.completed||0} completed. Keep the momentum going.</p></div><button onClick={()=>setPage('Board')}>View board <ArrowUpRight size={15}/></button></div>
+    <div className="metric-grid">
+      <Metric label="Total requests" value={total} note="Across all customers" icon={<ListTodo/>} tone="violet"/>
+      <Metric label="Total customers" value={d?.total_customers||0} note="Active relationships" icon={<Users/>} tone="blue"/>
+      <Metric label="In progress" value={d?.in_progress||0} note="Currently being handled" icon={<Clock3/>} tone="amber"/>
+      <Metric label="Overdue" value={d?.overdue||0} note="Past their due date" icon={<AlertCircle/>} tone="red"/>
+    </div>
+    <div className="dashboard-grid">
+      <section className="panel trend-panel"><div className="panel-head"><div><h3>Request activity</h3><p>New requests over the last 14 days</p></div><span className="period-pill">Last 14 days <ChevronDown size={13}/></span></div>
+        <div className="trend-total"><strong>{total}</strong><span><TrendingUp size={14}/> Total requests</span></div>
+        <div className="chart">{(d?.trend||[]).map((v,i)=><div className="chart-col" key={i}><div className="chart-bar-wrap"><div className="chart-bar" style={{height:`${Math.max(5,(v.count/max)*100)}%`}} title={`${v.count} requests`}/></div><small>{i%2===0?v.date.split(' ')[1]:''}</small></div>)}</div>
+      </section>
+      <section className="panel mix-panel"><div className="panel-head"><div><h3>Request mix</h3><p>Breakdown by current status</p></div><MoreHorizontal size={19}/></div>
+        <div className="mix-total"><strong>{total}</strong><span>Total requests</span></div>
+        <div className="mix-bar"><i style={{width:`${total?(d?.pending||0)/total*100:0}%`}}/><i style={{width:`${total?(d?.in_progress||0)/total*100:0}%`}}/><i style={{width:`${total?(d?.completed||0)/total*100:0}%`}}/></div>
+        <div className="legend"><div><i className="dot pending-dot"/>Pending <b>{d?.pending||0}</b></div><div><i className="dot progress-dot"/>In progress <b>{d?.in_progress||0}</b></div><div><i className="dot complete-dot"/>Completed <b>{d?.completed||0}</b></div></div>
+      </section>
+    </div>
+    <div className="dashboard-grid lower-grid">
+      <section className="panel"><div className="panel-head"><div><h3>Latest requests</h3><p>The newest work across your team</p></div><button className="text-button" onClick={()=>setPage('Requests')}>View all <ArrowUpRight size={14}/></button></div>
+        <div className="latest-list">{requests.slice(0,5).map(r=><button className="latest-row" key={r.id} onClick={()=>setSelected(r)}><div className="request-symbol"><ListTodo size={16}/></div><div className="latest-info"><b>{r.title}</b><small>{r.customer_name} · {dateLabel(r.due_date)}</small></div><StatusPill status={r.status}/></button>)}</div>
+      </section>
+      <section className="panel"><div className="panel-head"><div><h3>Latest activity</h3><p>Recent updates from your workspace</p></div><Activity size={18} className="muted-icon"/></div>
+        <div className="activity-list">{(d?.latest_activity||[]).slice(0,6).map(a=><div className="activity-row" key={a.id}><div className={`activity-icon ${a.kind}`}><Activity size={14}/></div><div><p>{activityText(a)}</p><small>{timeLabel(a.created_at)}</small></div></div>)}</div>
+      </section>
+    </div>
+  </div>
+}
+function Metric({label,value,note,icon,tone}) { return <div className="metric-card"><div className={`metric-icon ${tone}`}>{icon}</div><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-note">{note}</div></div> }
+
+function Board({requests,onDrop,setSelected,onNew}) {
+  const [dragId,setDragId]=useState(null)
+  return <div className="content"><div className="page-heading"><div><div className="eyebrow">WORK MANAGEMENT</div><h1>Request board</h1><p>Move work forward by dragging requests between stages.</p></div><button className="primary-button" onClick={onNew}><Plus size={17}/> New request</button></div>
+    <div className="kanban">{STATUSES.map(status=><div className="kanban-column" key={status} onDragOver={e=>e.preventDefault()} onDrop={()=>{if(dragId)onDrop(dragId,{status});setDragId(null)}}><div className="column-head"><div><span className={`status-dot ${status.toLowerCase().replace(' ','-')}`}/><b>{status}</b><span className="column-count">{requests.filter(r=>r.status===status).length}</span></div><MoreHorizontal size={18}/></div>
+      {requests.filter(r=>r.status===status).map(r=><div className={`kanban-card ${r.is_overdue?'overdue':''}`} key={r.id} draggable onDragStart={()=>setDragId(r.id)} onClick={()=>setSelected(r)}><div className="card-top"><span className={`priority ${r.priority.toLowerCase()}`}>{r.priority}</span><GripVertical size={15}/></div><h4>{r.title}</h4><p>{r.description}</p><div className="card-customer"><div className="avatar avatar-tiny">{initials(r.customer_name)}</div>{r.customer_name}</div><div className="card-bottom"><span className={r.is_overdue?'due overdue-text':'due'}><CalendarDays size={13}/>{dateLabel(r.due_date)}</span><span className="card-open">Open <ArrowUpRight size={12}/></span></div></div>)}
+      <button className="add-card" onClick={onNew}><Plus size={15}/> Add request</button>
+    </div>)}</div>
+  </div>
+}
+
+function RequestsPage({requests,setSelected,onNew,onExport,onDelete}) {
+  return <div className="content"><div className="page-heading"><div><div className="eyebrow">CUSTOMER OPERATIONS</div><h1>Service requests</h1><p>Keep track of every customer issue and follow-up.</p></div><div className="heading-actions"><button className="secondary-button" onClick={onExport}><ArrowDownToLine size={16}/> Export CSV</button><button className="primary-button" onClick={onNew}><Plus size={17}/> New request</button></div></div>
+    <section className="panel table-panel"><div className="table-meta"><b>All requests <span>{requests.length}</span></b><span>Sorted by most recent</span></div><div className="table-scroll"><table><thead><tr><th>REQUEST</th><th>CUSTOMER</th><th>PRIORITY</th><th>STATUS</th><th>DUE DATE</th><th/></tr></thead><tbody>{requests.map(r=><tr key={r.id} onClick={()=>setSelected(r)}><td><b>{r.title}</b><small>REQ-{String(r.id).padStart(4,'0')}</small></td><td><div className="table-person"><div className="avatar avatar-tiny">{initials(r.customer_name)}</div>{r.customer_name}</div></td><td><span className={`priority ${r.priority.toLowerCase()}`}>{r.priority}</span></td><td><StatusPill status={r.status}/></td><td><span className={r.is_overdue?'overdue-text':''}>{dateLabel(r.due_date)} {r.is_overdue?'· Overdue':''}</span></td><td><button className="row-action" onClick={e=>{e.stopPropagation();onDelete(r.id)}}><Trash2 size={15}/></button></td></tr>)}</tbody></table>{!requests.length&&<div className="empty-state">No requests found. Create your first request.</div>}</div></section>
+  </div>
+}
+function CustomersPage({customers,onNew,onEdit,onDelete}) {
+  return <div className="content"><div className="page-heading"><div><div className="eyebrow">RELATIONSHIPS</div><h1>Customers</h1><p>All your customer relationships, in one place.</p></div><button className="primary-button" onClick={onNew}><Plus size={17}/> Add customer</button></div>
+    <section className="panel table-panel"><div className="table-meta"><b>All customers <span>{customers.length}</span></b><span>Customer directory</span></div><div className="table-scroll"><table><thead><tr><th>CUSTOMER</th><th>ORGANISATION</th><th>PHONE</th><th>EMAIL</th><th/></tr></thead><tbody>{customers.map(c=><tr key={c.id}><td><div className="table-person"><div className="avatar">{initials(c.name)}</div><b>{c.name}</b></div></td><td>{c.organisation||'—'}</td><td>{c.phone||'—'}</td><td>{c.email}</td><td><div className="inline-actions"><button className="row-action" onClick={()=>onEdit(c)}><Pencil size={15}/></button><button className="row-action" onClick={()=>onDelete(c.id)}><Trash2 size={15}/></button></div></td></tr>)}</tbody></table>{!customers.length&&<div className="empty-state">No customers found.</div>}</div></section>
+  </div>
+}
+function StatusPill({status}) { return <span className={`status-pill ${status.toLowerCase().replace(' ','-')}`}><i/>{status}</span> }
+
+function RequestDrawer({request:r,onClose,onUpdate,onNote,onDelete}) {
+  const [note,setNote]=useState('')
+  if(!r)return null
+  return <div className="drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><aside className="drawer"><div className="drawer-head"><div><span className="eyebrow">REQUEST · REQ-{String(r.id).padStart(4,'0')}</span><h2>Request details</h2></div><button className="icon-button" onClick={onClose}><X size={19}/></button></div>
+    <div className="drawer-body"><div className="drawer-title"><span className={`priority ${r.priority.toLowerCase()}`}>{r.priority} priority</span><h2>{r.title}</h2><p>{r.description||'No description provided.'}</p></div>
+      <div className="detail-grid"><div><label>STATUS</label><select value={r.status} onChange={e=>onUpdate(r.id,{status:e.target.value})}>{STATUSES.map(s=><option>{s}</option>)}</select></div><div><label>PRIORITY</label><select value={r.priority} onChange={e=>onUpdate(r.id,{priority:e.target.value})}>{priorities.map(p=><option>{p}</option>)}</select></div><div><label>CUSTOMER</label><b>{r.customer_name}</b></div><div><label>DUE DATE</label><input type="date" value={r.due_date||''} onChange={e=>onUpdate(r.id,{due_date:e.target.value||null})}/></div></div>
+      {r.is_overdue&&<div className="overdue-callout"><AlertCircle size={16}/> This request is overdue.</div>}
+      <div className="section-divider"/><div className="timeline-head"><h3>Activity timeline</h3><span>{r.activities?.length||0} updates</span></div>
+      <form className="note-form" onSubmit={e=>{e.preventDefault();if(note.trim()){onNote(r.id,note.trim());setNote('')}}}><input value={note} onChange={e=>setNote(e.target.value)} placeholder="Add a note or update..."/><button disabled={!note.trim()}><Send size={15}/></button></form>
+      <div className="timeline">{(r.activities||[]).map(a=><div className="timeline-item" key={a.id}><div className={`timeline-marker ${a.kind}`}>{a.kind==='note'?<MessageSquare size={13}/>:a.kind==='status'?<Activity size={13}/>:<Check size={13}/>}</div><div><p>{a.message}</p><small>{timeLabel(a.created_at)}</small></div></div>)}</div>
+    </div><div className="drawer-footer"><button className="danger-button" onClick={()=>onDelete(r.id)}><Trash2 size={15}/> Delete request</button><button className="secondary-button" onClick={onClose}>Close</button></div>
+  </aside></div>
+}
+
+function Modal({type,item,customers,onClose,onSave}) {
+  const [form,setForm]=useState(item||{title:'',description:'',status:'Pending',priority:'Medium',customer_id:customers[0]?.id||'',due_date:'',name:'',email:'',phone:'',organisation:''})
+  const change=e=>setForm({...form,[e.target.name]:e.target.value})
+  const isReq=type==='request'
+  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><form className="modal" onSubmit={e=>{e.preventDefault();onSave(isReq?{...form,customer_id:Number(form.customer_id),due_date:form.due_date||null}:form,item?.id)}}><div className="modal-head"><div><span className="eyebrow">RELAY WORKSPACE</span><h2>{item?'Edit':'Create'} {isReq?'request':'customer'}</h2></div><button type="button" className="icon-button" onClick={onClose}><X size={18}/></button></div>
+    {isReq?<><label>Request title<input name="title" value={form.title||''} onChange={change} required placeholder="e.g. Website login issue"/></label><label>Description<textarea name="description" value={form.description||''} onChange={change} rows="3" placeholder="Add some context..."/></label><div className="form-row"><label>Customer<select name="customer_id" value={form.customer_id} onChange={change} required>{customers.map(c=><option value={c.id}>{c.name}</option>)}</select></label><label>Due date<input type="date" name="due_date" value={form.due_date||''} onChange={change}/></label></div><div className="form-row"><label>Priority<select name="priority" value={form.priority} onChange={change}>{priorities.map(p=><option>{p}</option>)}</select></label><label>Status<select name="status" value={form.status} onChange={change}>{STATUSES.map(s=><option>{s}</option>)}</select></label></div></>:<><label>Full name<input name="name" value={form.name||''} onChange={change} required/></label><label>Email address<input type="email" name="email" value={form.email||''} onChange={change} required/></label><div className="form-row"><label>Organisation<input name="organisation" value={form.organisation||''} onChange={change}/></label><label>Phone<input name="phone" value={form.phone||''} onChange={change}/></label></div></>}
+    {isReq&&customers.length===0&&<p className="form-warning">Add a customer before creating a service request.</p>}
+    <div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" disabled={isReq&&customers.length===0}>{item?'Save changes':`Create ${isReq?'request':'customer'}`}</button></div>
+  </form></div>
+}
+export default App

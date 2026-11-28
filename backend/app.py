@@ -1,0 +1,277 @@
+import os
+import csv
+import io
+from datetime import datetime, date, timedelta
+from flask import Flask, jsonify, request, Response, send_from_directory
+from flask_cors import CORS
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import func
+
+db = SQLAlchemy()
+
+class Customer(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(180), unique=True, nullable=False)
+    phone = db.Column(db.String(40), default="")
+    organisation = db.Column(db.String(140), default="")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    requests = db.relationship("ServiceRequest", backref="customer", lazy=True)
+
+class ServiceRequest(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(180), nullable=False)
+    description = db.Column(db.Text, default="")
+    status = db.Column(db.String(30), default="Pending", nullable=False)
+    priority = db.Column(db.String(20), default="Medium", nullable=False)
+    due_date = db.Column(db.Date, nullable=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey("customer.id"), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    activities = db.relationship("Activity", backref="service_request", lazy=True,
+                                 cascade="all, delete-orphan", order_by="Activity.created_at.desc()")
+
+class Activity(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    request_id = db.Column(db.Integer, db.ForeignKey("service_request.id"), nullable=False)
+    kind = db.Column(db.String(30), nullable=False)
+    message = db.Column(db.String(500), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+def serialize_customer(c):
+    return {"id": c.id, "name": c.name, "email": c.email, "phone": c.phone,
+            "organisation": c.organisation, "created_at": c.created_at.isoformat()}
+
+def serialize_activity(a):
+    return {"id": a.id, "kind": a.kind, "message": a.message, "created_at": a.created_at.isoformat()}
+
+def serialize_request(r):
+    today = date.today()
+    return {"id": r.id, "title": r.title, "description": r.description or "",
+            "status": r.status, "priority": r.priority,
+            "due_date": r.due_date.isoformat() if r.due_date else None,
+            "is_overdue": bool(r.due_date and r.due_date < today and r.status != "Completed"),
+            "customer_id": r.customer_id, "customer_name": r.customer.name if r.customer else "Unknown",
+            "created_at": r.created_at.isoformat(),
+            "activities": [serialize_activity(a) for a in r.activities]}
+
+def add_activity(r, kind, message):
+    db.session.add(Activity(request_id=r.id, kind=kind, message=message))
+
+def valid_date(value):
+    if value in (None, ""):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise ValueError("Due date must be a valid date in YYYY-MM-DD format.")
+
+def create_app():
+    app = Flask(__name__, static_folder="../frontend/dist", static_url_path="")
+    database_url = os.getenv("DATABASE_URL", "sqlite:///relay_crm.db")
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace("postgres://", "postgresql://", 1)
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "local-development-only")
+    db.init_app(app)
+
+    origins = os.getenv("CORS_ORIGINS", "*")
+    CORS(app, resources={r"/api/*": {"origins": [x.strip() for x in origins.split(",")] if origins != "*" else "*"}})
+
+    # Serve the built React application from this same Flask service.
+    @app.get("/")
+    def frontend_root():
+        return send_from_directory(app.static_folder, "index.html")
+
+    @app.get("/<path:asset_path>")
+    def frontend_assets(asset_path):
+        # API routes are handled above; unknown paths fall back to the SPA.
+        candidate = os.path.join(app.static_folder, asset_path)
+        if os.path.isfile(candidate):
+            return send_from_directory(app.static_folder, asset_path)
+        return send_from_directory(app.static_folder, "index.html")
+
+    @app.get("/api/health")
+    def health():
+        return jsonify({"service": "Relay CRM API", "status": "ok"})
+
+    @app.get("/api/customers")
+    def get_customers():
+        q = request.args.get("search", "").strip()
+        query = Customer.query
+        if q:
+            like = f"%{q}%"
+            query = query.filter(db.or_(Customer.name.ilike(like), Customer.email.ilike(like),
+                                        Customer.organisation.ilike(like)))
+        return jsonify([serialize_customer(c) for c in query.order_by(Customer.created_at.desc()).all()])
+
+    @app.post("/api/customers")
+    def create_customer():
+        data = request.get_json(silent=True) or {}
+        name, email = data.get("name", "").strip(), data.get("email", "").strip().lower()
+        if not name or not email:
+            return jsonify({"error": "Customer name and email are required."}), 400
+        if Customer.query.filter_by(email=email).first():
+            return jsonify({"error": "A customer with this email already exists."}), 409
+        c = Customer(name=name, email=email, phone=data.get("phone", "").strip(),
+                     organisation=data.get("organisation", "").strip())
+        db.session.add(c)
+        db.session.commit()
+        return jsonify(serialize_customer(c)), 201
+
+    @app.route("/api/customers/<int:customer_id>", methods=["PUT", "DELETE"])
+    def customer_detail(customer_id):
+        c = db.session.get(Customer, customer_id)
+        if not c:
+            return jsonify({"error": "Customer not found."}), 404
+        if request.method == "DELETE":
+            if c.requests:
+                return jsonify({"error": "This customer has service requests. Delete or reassign them first."}), 409
+            db.session.delete(c)
+            db.session.commit()
+            return jsonify({"message": "Customer deleted."})
+        data = request.get_json(silent=True) or {}
+        c.name = data.get("name", c.name).strip()
+        c.email = data.get("email", c.email).strip().lower()
+        c.phone = data.get("phone", c.phone).strip()
+        c.organisation = data.get("organisation", c.organisation).strip()
+        db.session.commit()
+        return jsonify(serialize_customer(c))
+
+    @app.get("/api/requests")
+    def get_requests():
+        q = request.args.get("search", "").strip()
+        status = request.args.get("status", "").strip()
+        query = ServiceRequest.query.join(Customer)
+        if q:
+            like = f"%{q}%"
+            query = query.filter(db.or_(ServiceRequest.title.ilike(like),
+                                        ServiceRequest.description.ilike(like), Customer.name.ilike(like)))
+        if status:
+            query = query.filter(ServiceRequest.status == status)
+        return jsonify([serialize_request(r) for r in query.order_by(ServiceRequest.created_at.desc()).all()])
+
+    @app.post("/api/requests")
+    def create_request():
+        data = request.get_json(silent=True) or {}
+        title = data.get("title", "").strip()
+        customer_id = data.get("customer_id")
+        if not title or not customer_id:
+            return jsonify({"error": "Request title and customer are required."}), 400
+        if not db.session.get(Customer, customer_id):
+            return jsonify({"error": "Selected customer does not exist."}), 400
+        if data.get("status", "Pending") not in ["Pending", "In Progress", "Completed"]:
+            return jsonify({"error": "Invalid status."}), 400
+        if data.get("priority", "Medium") not in ["Low", "Medium", "High"]:
+            return jsonify({"error": "Invalid priority."}), 400
+        try:
+            due = valid_date(data.get("due_date"))
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+        r = ServiceRequest(title=title, description=data.get("description", "").strip(),
+                           customer_id=customer_id, status=data.get("status", "Pending"),
+                           priority=data.get("priority", "Medium"), due_date=due)
+        db.session.add(r)
+        db.session.flush()
+        add_activity(r, "created", f'Request "{r.title}" was created.')
+        db.session.commit()
+        return jsonify(serialize_request(r)), 201
+
+    @app.route("/api/requests/<int:request_id>", methods=["GET", "PUT", "DELETE"])
+    def request_detail(request_id):
+        r = db.session.get(ServiceRequest, request_id)
+        if not r:
+            return jsonify({"error": "Request not found."}), 404
+        if request.method == "GET":
+            return jsonify(serialize_request(r))
+        if request.method == "DELETE":
+            db.session.delete(r)
+            db.session.commit()
+            return jsonify({"message": "Request deleted."})
+        data = request.get_json(silent=True) or {}
+        old_status, old_priority = r.status, r.priority
+        if "title" in data:
+            if not data["title"].strip():
+                return jsonify({"error": "Title cannot be empty."}), 400
+            r.title = data["title"].strip()
+        if "description" in data: r.description = data["description"].strip()
+        if "customer_id" in data:
+            if not db.session.get(Customer, data["customer_id"]):
+                return jsonify({"error": "Selected customer does not exist."}), 400
+            r.customer_id = data["customer_id"]
+        if "status" in data:
+            if data["status"] not in ["Pending", "In Progress", "Completed"]:
+                return jsonify({"error": "Invalid status."}), 400
+            r.status = data["status"]
+        if "priority" in data:
+            if data["priority"] not in ["Low", "Medium", "High"]:
+                return jsonify({"error": "Invalid priority."}), 400
+            r.priority = data["priority"]
+        if "due_date" in data:
+            try: r.due_date = valid_date(data["due_date"])
+            except ValueError as e: return jsonify({"error": str(e)}), 400
+        if old_status != r.status:
+            add_activity(r, "status", f'Status changed from {old_status} to {r.status}.')
+        if old_priority != r.priority:
+            add_activity(r, "priority", f'Priority changed from {old_priority} to {r.priority}.')
+        db.session.commit()
+        return jsonify(serialize_request(r))
+
+    @app.get("/api/requests/<int:request_id>/activity")
+    def request_activity(request_id):
+        r = db.session.get(ServiceRequest, request_id)
+        if not r: return jsonify({"error": "Request not found."}), 404
+        return jsonify([serialize_activity(a) for a in r.activities])
+
+    @app.post("/api/requests/<int:request_id>/activity")
+    def add_request_activity(request_id):
+        r = db.session.get(ServiceRequest, request_id)
+        if not r: return jsonify({"error": "Request not found."}), 404
+        data = request.get_json(silent=True) or {}
+        note = data.get("message", "").strip()
+        if not note: return jsonify({"error": "Note cannot be empty."}), 400
+        if len(note) > 500: return jsonify({"error": "Note must be 500 characters or fewer."}), 400
+        add_activity(r, "note", note)
+        db.session.commit()
+        return jsonify(serialize_activity(r.activities[0])), 201
+
+    @app.get("/api/dashboard")
+    def dashboard():
+        total = ServiceRequest.query.count()
+        counts = {s: ServiceRequest.query.filter_by(status=s).count()
+                  for s in ["Pending", "In Progress", "Completed"]}
+        overdue = ServiceRequest.query.filter(ServiceRequest.due_date < date.today(),
+                    ServiceRequest.status != "Completed").count()
+        today = date.today()
+        trend = []
+        for offset in range(13, -1, -1):
+            day = today - timedelta(days=offset)
+            count = ServiceRequest.query.filter(func.date(ServiceRequest.created_at) == day.isoformat()).count()
+            trend.append({"date": day.strftime("%b %d"), "count": count})
+        activity = Activity.query.order_by(Activity.created_at.desc()).limit(8).all()
+        return jsonify({"total_requests": total, "total_customers": Customer.query.count(),
+                        "pending": counts["Pending"], "in_progress": counts["In Progress"],
+                        "completed": counts["Completed"], "overdue": overdue,
+                        "trend": trend, "latest_activity": [serialize_activity(a) for a in activity]})
+
+    @app.get("/api/export/requests.csv")
+    def export_requests():
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow(["ID", "Title", "Customer", "Status", "Priority", "Due date", "Overdue", "Created"])
+        for r in ServiceRequest.query.join(Customer).order_by(ServiceRequest.created_at.desc()).all():
+            writer.writerow([r.id, r.title, r.customer.name, r.status, r.priority,
+                             r.due_date.isoformat() if r.due_date else "",
+                             "Yes" if r.due_date and r.due_date < date.today() and r.status != "Completed" else "No",
+                             r.created_at.isoformat()])
+        return Response("\ufeff" + output.getvalue(), mimetype="text/csv",
+                        headers={"Content-Disposition": "attachment; filename=relay-requests.csv"})
+
+    with app.app_context():
+        db.create_all()
+    return app
+
+app = create_app()
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", 5000)), debug=os.getenv("FLASK_DEBUG") == "1")
