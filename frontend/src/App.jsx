@@ -113,8 +113,7 @@ function App() {
 
   return <div className={dark?'app dark':'app'}>
     <aside className="sidebar">
-      <div className="brand"><div className="brand-mark">r</div><span>relay<span className="brand-dot">.</span></span></div>
-      <div className="workspace"><div className="workspace-icon">P</div><div><b>Pragati</b><small>Customer &amp; Service Management</small></div><ChevronDown size={15}/></div>
+      <div className="brand"><div className="brand-symbol"><svg viewBox="0 0 48 48" role="img" aria-label="Pragati logo"><path d="M8 29c5-10 12-15 21-15-3 7-8 12-15 15 8-1 15-5 21-13" fill="none" stroke="#F5A623" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><path d="M8 35h10v5H8zM21 29h8v11h-8zM32 22h8v18h-8z" fill="#7188FF"/><path d="M11 17c3-5 8-8 14-9-1 5-4 9-9 12" fill="none" stroke="#F7F8FC" strokeWidth="3" strokeLinecap="round"/></svg></div><span>Pragati</span></div>
       <div className="nav-label">WORKSPACE</div>
       <nav>
         <button className={page==='Dashboard'?'nav-item active':'nav-item'} onClick={()=>setPage('Dashboard')}><LayoutDashboard size={18}/>Dashboard</button>
@@ -144,7 +143,7 @@ function App() {
       {page==='Board' && <Board requests={filteredRequests} onDrop={updateRequest} setSelected={setSelected} onNew={()=>setModal({type:'request'})}/>}
       {page==='Requests' && <RequestsPage requests={filteredRequests} setSelected={setSelected} onNew={()=>setModal({type:'request'})} onExport={exportCsv} onDelete={deleteRequest} />}
       {page==='Customers' && <CustomersPage customers={filteredCustomers} onNew={()=>setModal({type:'customer'})} onEdit={c=>setModal({type:'customer', item:c})} onDelete={deleteCustomer}/>}
-      <footer className="footer"><span>© 2026 Relay CRM</span><span>Made for teams that move work forward</span></footer>
+      <footer className="footer"><span>© 2026 Pragati</span><span>Made for teams that move work forward</span></footer>
     </main>
 
     {selected && <RequestDrawer request={requests.find(r=>r.id===selected.id)||selected} onClose={()=>setSelected(null)} onUpdate={updateRequest} onNote={addNote} onDelete={deleteRequest}/>}
@@ -229,7 +228,7 @@ function Modal({type,item,customers,onClose,onSave}) {
   const [form,setForm]=useState(item||{title:'',description:'',status:'Pending',priority:'Medium',customer_id:customers[0]?.id||'',due_date:'',name:'',email:'',phone:'',organisation:''})
   const change=e=>setForm({...form,[e.target.name]:e.target.value})
   const isReq=type==='request'
-  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><form className="modal" onSubmit={e=>{e.preventDefault();onSave(isReq?{...form,customer_id:Number(form.customer_id),due_date:form.due_date||null}:form,item?.id)}}><div className="modal-head"><div><span className="eyebrow">RELAY WORKSPACE</span><h2>{item?'Edit':'Create'} {isReq?'request':'customer'}</h2></div><button type="button" className="icon-button" onClick={onClose}><X size={18}/></button></div>
+  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><form className="modal" onSubmit={e=>{e.preventDefault();onSave(isReq?{...form,customer_id:Number(form.customer_id),due_date:form.due_date||null}:form,item?.id)}}><div className="modal-head"><div><span className="eyebrow">PRAGATI WORKSPACE</span><h2>{item?'Edit':'Create'} {isReq?'request':'customer'}</h2></div><button type="button" className="icon-button" onClick={onClose}><X size={18}/></button></div>
     {isReq?<><label>Request title<input name="title" value={form.title||''} onChange={change} required placeholder="e.g. Website login issue"/></label><label>Description<textarea name="description" value={form.description||''} onChange={change} rows="3" placeholder="Add some context..."/></label><div className="form-row"><label>Customer<select name="customer_id" value={form.customer_id} onChange={change} required>{customers.map(c=><option value={c.id}>{c.name}</option>)}</select></label><label>Due date<input type="date" name="due_date" value={form.due_date||''} onChange={change}/></label></div><div className="form-row"><label>Priority<select name="priority" value={form.priority} onChange={change}>{priorities.map(p=><option>{p}</option>)}</select></label><label>Status<select name="status" value={form.status} onChange={change}>{STATUSES.map(s=><option>{s}</option>)}</select></label></div></>:<><label>Full name<input name="name" value={form.name||''} onChange={change} required/></label><label>Email address<input type="email" name="email" value={form.email||''} onChange={change} required/></label><div className="form-row"><label>Organisation<input name="organisation" value={form.organisation||''} onChange={change}/></label><label>Phone<input name="phone" value={form.phone||''} onChange={change}/></label></div></>}
     {isReq&&customers.length===0&&<p className="form-warning">Add a customer before creating a service request.</p>}
     <div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button className="primary-button" disabled={isReq&&customers.length===0}>{item?'Save changes':`Create ${isReq?'request':'customer'}`}</button></div>
