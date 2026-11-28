@@ -127,6 +127,16 @@ function App() {
         <button className={page==='Board'?'nav-item active':'nav-item'} onClick={()=>setPage('Board')}><Kanban size={18}/>Board</button>
         <button className={page==='Customers'?'nav-item active':'nav-item'} onClick={()=>setPage('Customers')}><Users size={18}/>Customers</button>
       </nav>
+      <div className="sidebar-quick-create">
+        <div className="sidebar-quick-head"><span>QUICK ACTION</span><span className="sidebar-live-dot"/> <small>Ready</small></div>
+        <button className="sidebar-create-button" onClick={()=>setModal({type:'request'})}><span><Plus size={17}/></span><b>Create new request</b><ArrowUpRight size={15}/></button>
+      </div>
+      <div className="sidebar-insights">
+        <div className="sidebar-insights-title"><Activity size={14}/> WORK OVERVIEW</div>
+        <div className="sidebar-insight-row"><span>Pending requests</span><b>{requests.filter(r=>r.status==='Pending').length}</b></div>
+        <div className="sidebar-insight-row"><span>In progress</span><b>{requests.filter(r=>r.status==='In Progress').length}</b></div>
+        <div className="sidebar-insight-row"><span>Customers</span><b>{customers.length}</b></div>
+      </div>
       <div className="sidebar-bottom">
         <div className="sidebar-motto"><p>Made for teams<br/>that move work forward</p></div>
         <div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Visit our help center for tips and guides.</p><button onClick={()=>notify('Help center coming soon')}>Visit help center <ArrowUpRight size={13}/></button></div>
