@@ -142,7 +142,7 @@ function App() {
           <div className="search-box"><Search size={16}/><input ref={searchRef} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search anything..."/><kbd>/</kbd></div>
           <button className="icon-button" onClick={()=>setDark(!dark)} title="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button>
           <button className="icon-button notification" onClick={()=>notify('You are all caught up')}><Bell size={18}/><i/></button>
-          <div className="avatar avatar-purple small-avatar">HK</div>
+          <div className="avatar avatar-purple small-avatar">{initials(profileName)}</div>
         </div>
       </header>
 
