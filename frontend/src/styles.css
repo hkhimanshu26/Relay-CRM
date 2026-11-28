@@ -498,3 +498,23 @@ td>b{font-size:13px}td small{font-size:10px}
 .app.dark .tag,.app.dark .status-pill{border-color:#414638}
 .app.dark .overdue-text{color:#F0A28E!important}
 .app.dark .modal label,.app.dark .detail-grid label{color:#A3A69A}
+
+/* Compact CRM service snapshot below work overview */
+.sidebar-service-health{margin:0 2px 15px;padding:12px 13px;border:1px solid #354A3A;border-radius:12px;background:linear-gradient(145deg,#202F25,#1B2920)}
+.sidebar-service-title{display:flex;align-items:center;gap:8px;color:#B9C7B5;font-size:9px;font-weight:800;letter-spacing:1.05px;margin-bottom:9px}
+.sidebar-service-mark{width:7px;height:7px;border-radius:2px;background:#D59A55;transform:rotate(45deg)}
+.sidebar-service-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid #344638;color:#C0C9BC;font-size:10px}
+.sidebar-service-row>span{display:flex;align-items:center;gap:8px}
+.sidebar-service-row>b{font-size:11px;color:#F5F2E9;font-weight:700;font-variant-numeric:tabular-nums}
+.service-dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.completed-dot{background:#91B88A}.priority-dot{background:#D9A15F}.overdue-dot{background:#CE806C}
+.app:not(.dark) .sidebar-service-health{background:linear-gradient(145deg,#fffdf7,#f2eee4);border-color:#e4dfd0}
+.app:not(.dark) .sidebar-service-title{color:#77796F}
+.app:not(.dark) .sidebar-service-row{border-color:#e9e4d9;color:#686e62}
+.app:not(.dark) .sidebar-service-row>b{color:#29352F}
+.app:not(.dark) .sidebar-service-mark{background:#BD8656}
+.app.dark .sidebar-service-health{background:linear-gradient(145deg,#20231D,#191C17);border-color:#3A4033}
+.app.dark .sidebar-service-title{color:#B9BBAE}
+.app.dark .sidebar-service-row{border-color:#34382F;color:#B7BAAD}
+.app.dark .sidebar-service-row>b{color:#F1F0E9}
+@media(max-width:760px){.sidebar-service-health{display:none}}
