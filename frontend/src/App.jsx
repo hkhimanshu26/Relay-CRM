@@ -114,7 +114,7 @@ function App() {
   return <div className={dark?'app dark':'app'}>
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">r</div><span>relay<span className="brand-dot">.</span></span></div>
-      <div className="workspace"><div className="workspace-icon">N</div><div><b>Northstar Studio</b><small>Workspace</small></div><ChevronDown size={15}/></div>
+      <div className="workspace"><div className="workspace-icon">P</div><div><b>Pragati Workspace</b><small>Customer &amp; Service Management</small></div><ChevronDown size={15}/></div>
       <div className="nav-label">WORKSPACE</div>
       <nav>
         <button className={page==='Dashboard'?'nav-item active':'nav-item'} onClick={()=>setPage('Dashboard')}><LayoutDashboard size={18}/>Dashboard</button>
