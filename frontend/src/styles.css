@@ -323,3 +323,69 @@ td>b{font-size:13px}td small{font-size:10px}
 .app:not(.dark) .danger-button{background:#fbefeb;color:#b86f60;border-color:#f0ded6}
 .app:not(.dark) .sidebar:after{border-color:#d5dece;opacity:.45}
 @media(max-width:760px){.app:not(.dark) .sidebar{background:#eef0e7}}
+
+/* Pragati signature theme v2: warm porcelain, ink and forest with terracotta accents */
+.app:not(.dark){
+ --bg:#F5F2EB;--surface:#FFFEFB;--text:#252820;--muted:#77796F;--line:#E7E1D6;--soft:#EEEAE1;--purple:#42634A;--shadow:0 12px 32px rgba(53,49,37,.065);
+ background:var(--bg);color:var(--text)
+}
+.app:not(.dark) .sidebar{background:linear-gradient(180deg,#25392D 0%,#1D3026 100%);color:#F8F5ED;border-right:1px solid #344B3B}
+.app:not(.dark) .brand{color:#FFFDF7}
+.app:not(.dark) .brand-symbol{background:linear-gradient(145deg,#FFF8E9,#E9DDC8);box-shadow:inset 0 0 0 1px #D8C5A5,0 8px 20px #101e1555}
+.app:not(.dark) .brand>small{color:#B9C6B5}
+.app:not(.dark) .workspace{background:#304638;border-color:#49604D}
+.app:not(.dark) .workspace-icon{background:#E8B27C;color:#443324}
+.app:not(.dark) .workspace b{color:#FFFDF7}
+.app:not(.dark) .workspace small,.app:not(.dark) .workspace>svg{color:#C1CCBE}
+.app:not(.dark) .nav-label{color:#A9B9A8}
+.app:not(.dark) .nav-item{color:#D0D9CE}
+.app:not(.dark) .nav-item:hover{background:#354D3B;color:#fff}
+.app:not(.dark) .nav-item.active{background:#49634B;color:#fff;box-shadow:inset 3px 0 #E6A36D}
+.app:not(.dark) .nav-count{background:#536B52;color:#FFF9ED}
+.app:not(.dark) .sidebar-quick-create{background:linear-gradient(145deg,#344B39,#2A4031);border-color:#52684F;box-shadow:0 8px 22px #101e1540}
+.app:not(.dark) .sidebar-quick-head{color:#C4D0BF}
+.app:not(.dark) .sidebar-quick-head small{color:#B9D7B4}
+.app:not(.dark) .sidebar-create-button{background:linear-gradient(110deg,#D98A55,#C56E42);border-color:#D98A55;box-shadow:0 6px 16px #171f1740;color:#fff}
+.app:not(.dark) .sidebar-insights{background:#203529;border-color:#405843}
+.app:not(.dark) .sidebar-insights-title{color:#C4D0BF}
+.app:not(.dark) .sidebar-insights-title svg{color:#E6A36D}
+.app:not(.dark) .sidebar-insight-row{border-color:#3B5140;color:#C1CCBE}
+.app:not(.dark) .sidebar-insight-row b{color:#FFFDF7}
+.app:not(.dark) .sidebar-motto{border-color:#405543}
+.app:not(.dark) .sidebar-motto p{color:#C1CCBE}
+.app:not(.dark) .help-card{background:#304638;border-color:#49604D}
+.app:not(.dark) .help-icon{color:#E6A36D}
+.app:not(.dark) .help-card b,.app:not(.dark) .profile b{color:#FFFDF7}
+.app:not(.dark) .help-card p,.app:not(.dark) .profile small{color:#C1CCBE}
+.app:not(.dark) .help-card button{color:#F0B487}
+.app:not(.dark) .profile{border-color:#405543}
+.app:not(.dark) .avatar-purple,.app:not(.dark) .avatar-tiny{background:#E8DDC9;color:#594832}
+.app:not(.dark) .main{background:var(--bg)}
+.app:not(.dark) .topbar,.app:not(.dark) .footer{background:#FFFEFB;border-color:#E7E1D6}
+.app:not(.dark) .breadcrumbs,.app:not(.dark) .welcome-row p,.app:not(.dark) .page-heading p{color:#77796F}
+.app:not(.dark) .breadcrumbs b,.app:not(.dark) .welcome-row h1,.app:not(.dark) .page-heading h1{color:#252820}
+.app:not(.dark) .welcome-row h1 span{color:#C56E42}
+.app:not(.dark) .eyebrow{color:#9B765A}
+.app:not(.dark) .primary-button{background:#36563D;color:#fff;box-shadow:0 5px 13px #36563d26}
+.app:not(.dark) .primary-button:hover{background:#294631}
+.app:not(.dark) .text-button,.app:not(.dark) .status-banner button{color:#A95F39}
+.app:not(.dark) .secondary-button{background:#FFFEFB;border-color:#E4DCCF;color:#34372E}
+.app:not(.dark) .status-banner{background:linear-gradient(105deg,#E8EEE2,#F8EDE2);border-color:#DCE4D5;color:#394639}
+.app:not(.dark) .status-banner-icon{background:#D8E4D2;color:#456448}
+.app:not(.dark) .metric-card,.app:not(.dark) .panel{background:#FFFEFB;border-color:#E7E1D6;box-shadow:0 10px 28px rgba(53,49,37,.055)}
+.app:not(.dark) .metric-label{color:#77796F}
+.app:not(.dark) .metric-value,.app:not(.dark) .panel-head h3{color:#252820}
+.app:not(.dark) .metric-icon.violet{background:#E5EDE0;color:#49694B}
+.app:not(.dark) .metric-icon.blue{background:#F6E6D9;color:#B7653C}
+.app:not(.dark) .metric-icon.amber{background:#F5EBD4;color:#A77A35}
+.app:not(.dark) .metric-icon.red{background:#F5E2DC;color:#B65F4D}
+.app:not(.dark) .chart-bar{background:linear-gradient(180deg,#D99A6D,#A95F39)}
+.app:not(.dark) .settings-icon{background:#E5EDE0;color:#456448}
+.app:not(.dark) .settings-toggle.on{background:#456448}
+.app:not(.dark) .settings-field input{background:#FFFEFB;border-color:#E4DCCF;color:#252820}
+.app:not(.dark) .settings-field input:focus{border-color:#8A9D78;box-shadow:0 0 0 3px #8A9D7825}
+.app:not(.dark) .icon-button{background:#FFFEFB;color:#65695F;border-color:#E7E1D6}
+.app:not(.dark) .danger-button{background:#F8EAE5;color:#A84E3D;border-color:#EED8CE}
+.app:not(.dark) .tag,.app:not(.dark) .status-pill{border-color:#E7E1D6}
+.app:not(.dark) .sidebar:after{border-color:#6E866C;opacity:.25}
+.app:not(.dark) input,.app:not(.dark) select,.app:not(.dark) textarea{accent-color:#456448}
