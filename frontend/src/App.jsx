@@ -22,6 +22,7 @@ function App() {
   const [profileName, setProfileName] = useState(() => localStorage.getItem('pragati-profile') || 'Himanshu Kumar')
   const [profileDraft, setProfileDraft] = useState(() => localStorage.getItem('pragati-profile') || 'Himanshu Kumar')
   const [modal, setModal] = useState(null)
+  const [chatOpen, setChatOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const searchRef = useRef(null)
 
@@ -145,7 +146,7 @@ function App() {
       </div>
       <div className="sidebar-bottom">
         <div className="sidebar-motto"><p>Made for teams<br/>that move work forward</p></div>
-        <div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Visit our help center for tips and guides.</p><button onClick={()=>notify('Help center coming soon')}>Visit help center <ArrowUpRight size={13}/></button></div>
+        <div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Visit our help center for tips and guides.</p><button onClick={()=>setChatOpen(true)}>Ask Pragati Assistant <ArrowUpRight size={13}/></button></div>
         <button className={page==='Settings'?'nav-item active':'nav-item'} onClick={()=>setPage('Settings')}><Settings size={18}/>Settings</button>
         <div className="profile"><div className="avatar avatar-purple">{initials(profileName)}</div><div><b>{profileName}</b><small>Workspace admin</small></div><MoreHorizontal size={18}/></div>
       </div>
@@ -170,6 +171,7 @@ function App() {
       <footer className="footer"><span>© 2026 Pragati</span><span>Made for teams that move work forward</span></footer>
     </main>
 
+    {chatOpen && <CrmAssistant api={api} onClose={()=>setChatOpen(false)}/>}
     {selected && <RequestDrawer request={requests.find(r=>r.id===selected.id)||selected} onClose={()=>setSelected(null)} onUpdate={updateRequest} onNote={addNote} onDelete={deleteRequest}/>}
     {modal && <Modal type={modal.type} item={modal.item} customers={customers} onClose={()=>setModal(null)} onSave={modal.type==='request'?saveRequest:saveCustomer}/>}
     {toast && <div className="toast"><Check size={17}/>{toast}<button onClick={()=>setToast('')}><X size={15}/></button></div>}
@@ -177,6 +179,32 @@ function App() {
   </div>
 }
 
+
+
+function CrmAssistant({api,onClose}) {
+ const [question,setQuestion]=useState('');
+ const [messages,setMessages]=useState([{role:'assistant',answer:'Hello! I can help you find information in your Pragati CRM. Ask me about requests, customers, priorities or overdue work.'}]);
+ const [loading,setLoading]=useState(false);
+ const endRef=useRef(null);
+ useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth'})},[messages,loading]);
+ const suggestions=['How many requests are pending?','Show overdue requests','List high priority requests','How many customers do we have?'];
+ async function send(text=question) {
+  const q=text.trim(); if(!q||loading)return;
+  setQuestion(''); setMessages(prev=>[...prev,{role:'user',question:q}]); setLoading(true);
+  try { const result=await api('/assistant',{method:'POST',body:JSON.stringify({question:q})}); setMessages(prev=>[...prev,{role:'assistant',answer:result.answer,title:result.title,results:result.results||[]}]); }
+  catch(e){setMessages(prev=>[...prev,{role:'assistant',answer:e.message||'I could not reach the CRM database. Please try again.'}]);}
+  finally{setLoading(false);}
+ }
+ return <div className="assistant-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
+  <section className="assistant-window">
+   <header className="assistant-header"><div className="assistant-avatar"><MessageSquare size={19}/></div><div><b>Pragati Assistant</b><small><i/> Connected to your CRM data</small></div><button className="icon-button" onClick={onClose}><X size={18}/></button></header>
+   <div className="assistant-messages">{messages.map((m,i)=><div className={m.role==='user'?'assistant-message user-message':'assistant-message'} key={i}><div className="assistant-bubble">{m.role==='user'?m.question:<><p>{m.answer}</p>{m.title&&m.results?.length>0&&<div className="assistant-results"><b>{m.title}</b>{m.results.slice(0,8).map((r,j)=><div className="assistant-result" key={j}>{r.title||r.name}<small>{[r.customer,r.organisation,r.email,r.status,r.priority&&r.priority+' priority',r.open_requests!==undefined?r.open_requests+' open requests':null,r.due_date&&'Due '+r.due_date].filter(Boolean).join(' · ')}</small></div>)}</div>}</>}</div></div>)}{loading&&<div className="assistant-typing">Checking your CRM records…</div>}<div ref={endRef}/></div>
+   {messages.length===1&&<div className="assistant-suggestions"><span>TRY ASKING</span>{suggestions.map(q=><button key={q} onClick={()=>send(q)}>{q}</button>)}</div>}
+   <form className="assistant-composer" onSubmit={e=>{e.preventDefault();send()}}><input value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask about your customers or requests..." maxLength={300}/><button disabled={!question.trim()||loading}><Send size={17}/></button></form>
+   <div className="assistant-disclaimer">Answers are retrieved from your CRM database. Read-only assistant.</div>
+  </section>
+ </div>
+}
 
 function SettingsPage({dark,setDark,workspaceDraft,setWorkspaceDraft,profileDraft,setProfileDraft,onSave,onReset}) {
   return <div className="content settings-page">
