@@ -23,7 +23,7 @@ function App() {
 
   const notify = msg => { setToast(msg); window.clearTimeout(notify.timer); notify.timer = window.setTimeout(() => setToast(''), 3000) }
   const api = useCallback(async (path, options={}) => {
-    const res = await fetch(`${API}${path}`, { ...options, headers:{'Content-Type':'application/json', ...(options.headers||{})} })
+    const res = await fetch(`${API}${path}`, { ...options, cache:'no-store', headers:{'Content-Type':'application/json', ...(options.headers||{})} })
     const data = res.headers.get('content-type')?.includes('application/json') ? await res.json() : await res.text()
     if (!res.ok) throw new Error(data?.error || 'Something went wrong')
     return data
@@ -64,7 +64,7 @@ function App() {
       setBusy(false)
     }
   }, [api, selected])
-  useEffect(() => { refresh() }, [])
+  useEffect(() => { refresh() }, [page])
   useEffect(() => {
     const onKey = e => {
       if (e.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) { e.preventDefault(); searchRef.current?.focus() }
