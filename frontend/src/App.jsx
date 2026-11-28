@@ -23,6 +23,9 @@ function App() {
   const [profileDraft, setProfileDraft] = useState(() => localStorage.getItem('pragati-profile') || 'Himanshu Kumar')
   const [modal, setModal] = useState(null)
   const [chatOpen, setChatOpen] = useState(false)
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [notificationOpen, setNotificationOpen] = useState(false)
+  const [readAlerts, setReadAlerts] = useState(() => { try { return JSON.parse(localStorage.getItem('pragati-read-alerts') || '[]') } catch { return [] } })
   const [busy, setBusy] = useState(false)
   const searchRef = useRef(null)
 
@@ -148,7 +151,7 @@ function App() {
         <div className="sidebar-motto"><p>Made for teams<br/>that move work forward</p></div>
         <div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Visit our help center for tips and guides.</p><button onClick={()=>setChatOpen(true)}>Ask Pragati Assistant <ArrowUpRight size={13}/></button></div>
         <button className={page==='Settings'?'nav-item active':'nav-item'} onClick={()=>setPage('Settings')}><Settings size={18}/>Settings</button>
-        <div className="profile"><div className="avatar avatar-purple">{initials(profileName)}</div><div><b>{profileName}</b><small>Workspace admin</small></div><MoreHorizontal size={18}/></div>
+        <button className="profile sidebar-profile-button" onClick={()=>{setPage('Settings');setProfileMenuOpen(false)}}><div className="avatar avatar-purple">{initials(profileName)}</div><div><b>{profileName}</b><small>Workspace admin · Profile</small></div><MoreHorizontal size={18}/></button>
       </div>
     </aside>
 
@@ -158,8 +161,23 @@ function App() {
         <div className="top-actions">
           <div className="search-box"><Search size={16}/><input ref={searchRef} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search anything..."/><kbd>/</kbd></div>
           <button className="icon-button" onClick={()=>setDark(!dark)} title="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button>
-          <button className="icon-button notification" onClick={()=>notify('You are all caught up')}><Bell size={18}/><i/></button>
-          <div className="avatar avatar-purple small-avatar">{initials(profileName)}</div>
+          <div className="top-popover-wrap">
+            <button className="icon-button notification" aria-label="Notifications" aria-expanded={notificationOpen} onClick={()=>{setNotificationOpen(v=>!v);setProfileMenuOpen(false)}}><Bell size={18}/>{requests.some(r=>r.status!=='Completed'&&((r.due_date&&new Date(r.due_date)<new Date())||r.priority==='High'))&&!readAlerts.includes('crm-alerts')&&<i/>}</button>
+            {notificationOpen&&<div className="top-popover notification-popover">
+              <div className="popover-heading"><div><b>Notifications</b><small>Updates from your CRM</small></div><button onClick={()=>{const next=[...readAlerts,'crm-alerts'];setReadAlerts(next);localStorage.setItem('pragati-read-alerts',JSON.stringify(next))}}>Mark all read</button></div>
+              {requests.filter(r=>r.status!=='Completed'&&((r.due_date&&new Date(r.due_date)<new Date())||r.priority==='High')).slice(0,8).map(r=><div className="popover-alert" key={r.id}><span className={r.due_date&&new Date(r.due_date)<new Date()?'alert-dot overdue':'alert-dot priority'}/><div><b>{r.due_date&&new Date(r.due_date)<new Date()?'Overdue request':'High-priority request'}</b><p>{r.title||'Untitled request'}{r.customer_name?' · '+r.customer_name:''}</p><small>{r.status}{r.due_date?' · Due '+dateLabel(r.due_date):''}</small></div></div>)}
+              {!requests.some(r=>r.status!=='Completed'&&((r.due_date&&new Date(r.due_date)<new Date())||r.priority==='High'))&&<div className="popover-empty"><Check size={19}/><b>You're all caught up</b><small>No urgent CRM alerts right now.</small></div>}
+            </div>}
+          </div>
+          <div className="top-popover-wrap">
+            <button className="profile-trigger" aria-label="Open profile menu" aria-expanded={profileMenuOpen} onClick={()=>{setProfileMenuOpen(v=>!v);setNotificationOpen(false)}}><span className="avatar avatar-purple small-avatar">{initials(profileName)}</span><span className="profile-trigger-name">{profileName}</span><ChevronDown size={15}/></button>
+            {profileMenuOpen&&<div className="top-popover profile-popover">
+              <div className="popover-profile"><span className="avatar avatar-purple">{initials(profileName)}</span><div><b>{profileName}</b><small>Workspace admin</small></div></div>
+              <button className="popover-menu-item" onClick={()=>{setPage('Settings');setProfileMenuOpen(false)}}><Users size={16}/> Edit profile</button>
+              <button className="popover-menu-item" onClick={()=>{setPage('Settings');setProfileMenuOpen(false)}}><Settings size={16}/> Account settings</button>
+              <div className="popover-foot">Pragati Workspace</div>
+            </div>}
+          </div>
         </div>
       </header>
 
