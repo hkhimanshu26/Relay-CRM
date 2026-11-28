@@ -113,8 +113,9 @@ function App() {
 
   return <div className={dark?'app dark':'app'}>
     <aside className="sidebar">
-      <div className="brand"><div className="brand-symbol"><svg viewBox="0 0 48 48" role="img" aria-label="Pragati logo"><path d="M8 29c5-10 12-15 21-15-3 7-8 12-15 15 8-1 15-5 21-13" fill="none" stroke="#F5A623" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><path d="M8 35h10v5H8zM21 29h8v11h-8zM32 22h8v18h-8z" fill="#7188FF"/><path d="M11 17c3-5 8-8 14-9-1 5-4 9-9 12" fill="none" stroke="#F7F8FC" strokeWidth="3" strokeLinecap="round"/></svg></div><span>Pragati</span></div>
-      <div className="nav-label">WORKSPACE</div>
+      <div className="brand"><div className="brand-symbol"><svg viewBox="0 0 64 64" role="img" aria-label="Pragati lotus logo"><g fill="none" stroke="#F4A62A" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M32 48C19 39 17 25 32 9c15 16 13 30 0 39Z"/><path d="M29 47C14 43 7 33 8 22c13 1 22 9 24 25"/><path d="M35 47c15-4 22-14 21-25-13 1-22 9-24 25"/><path d="M20 49c7 5 17 5 24 0"/></g><path d="M32 50v7" stroke="#F4A62A" strokeWidth="3" strokeLinecap="round"/></svg></div><span>Pragati</span><small>Customer &amp; Service Management</small></div>
+      <div className="workspace"><div className="workspace-icon">P</div><div><b>Pragati</b><small>Workspace</small></div><ChevronDown size={17}/></div>
+      <div className="nav-label">MAIN MENU</div>
       <nav>
         <button className={page==='Dashboard'?'nav-item active':'nav-item'} onClick={()=>setPage('Dashboard')}><LayoutDashboard size={18}/>Dashboard</button>
         <button className={page==='Requests'?'nav-item active':'nav-item'} onClick={()=>setPage('Requests')}><ListTodo size={18}/>Requests <span className="nav-count">{requests.length}</span></button>
@@ -122,6 +123,7 @@ function App() {
         <button className={page==='Customers'?'nav-item active':'nav-item'} onClick={()=>setPage('Customers')}><Users size={18}/>Customers</button>
       </nav>
       <div className="sidebar-bottom">
+        <div className="sidebar-motto"><span>✦</span><p>Made for teams<br/>that move work forward</p></div>
         <div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Visit our help center for tips and guides.</p><button onClick={()=>notify('Help center coming soon')}>Visit help center <ArrowUpRight size={13}/></button></div>
         <button className="nav-item"><Settings size={18}/>Settings</button>
         <div className="profile"><div className="avatar avatar-purple">HK</div><div><b>Himanshu Kumar</b><small>Workspace admin</small></div><MoreHorizontal size={18}/></div>
