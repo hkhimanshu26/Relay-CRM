@@ -137,6 +137,12 @@ function App() {
         <div className="sidebar-insight-row"><span>In progress</span><b>{requests.filter(r=>r.status==='In Progress').length}</b></div>
         <div className="sidebar-insight-row"><span>Customers</span><b>{customers.length}</b></div>
       </div>
+      <div className="sidebar-service-health">
+        <div className="sidebar-service-title"><span className="sidebar-service-mark"/> SERVICE SNAPSHOT</div>
+        <div className="sidebar-service-row"><span><i className="service-dot completed-dot"/>Completed</span><b>{requests.filter(r=>r.status==='Completed').length}</b></div>
+        <div className="sidebar-service-row"><span><i className="service-dot priority-dot"/>High priority</span><b>{requests.filter(r=>r.priority==='High' && r.status!=='Completed').length}</b></div>
+        <div className="sidebar-service-row"><span><i className="service-dot overdue-dot"/>Overdue</span><b>{requests.filter(r=>r.due_date && new Date(r.due_date)<new Date() && r.status!=='Completed').length}</b></div>
+      </div>
       <div className="sidebar-bottom">
         <div className="sidebar-motto"><p>Made for teams<br/>that move work forward</p></div>
         <div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Visit our help center for tips and guides.</p><button onClick={()=>notify('Help center coming soon')}>Visit help center <ArrowUpRight size={13}/></button></div>
