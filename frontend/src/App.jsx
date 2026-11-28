@@ -144,7 +144,7 @@ function App() {
       {page==='Board' && <Board requests={filteredRequests} onDrop={updateRequest} setSelected={setSelected} onNew={()=>setModal({type:'request'})}/>}
       {page==='Requests' && <RequestsPage requests={filteredRequests} setSelected={setSelected} onNew={()=>setModal({type:'request'})} onExport={exportCsv} onDelete={deleteRequest} />}
       {page==='Customers' && <CustomersPage customers={filteredCustomers} onNew={()=>setModal({type:'customer'})} onEdit={c=>setModal({type:'customer', item:c})} onDelete={deleteCustomer}/>}
-      <footer className="footer"><span>© 2026 Relay CRM</span><span>Made for teams that move work forward <span className="footer-heart">✦</span></span></footer>
+      <footer className="footer"><span>© 2026 Relay CRM</span><span>Made for teams that move work forward</span></footer>
     </main>
 
     {selected && <RequestDrawer request={requests.find(r=>r.id===selected.id)||selected} onClose={()=>setSelected(null)} onUpdate={updateRequest} onNote={addNote} onDelete={deleteRequest}/>}
