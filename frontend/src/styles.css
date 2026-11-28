@@ -562,3 +562,41 @@ td>b{font-size:13px}td small{font-size:10px}
 .app.dark .assistant-composer input{color:#F1F0E9}
 .app.dark .assistant-composer button{background:#A96D3C}
 @media(max-width:600px){.assistant-backdrop{padding:0}.assistant-window{height:100dvh;max-height:100dvh;border-radius:0}.assistant-messages{padding:15px}}
+
+
+/* Pragati assistant: persistent bottom-right support widget, theme-aware */
+.sidebar nav{margin-bottom:26px}
+.assistant-launcher{
+ position:fixed;right:28px;bottom:26px;z-index:1000;
+ display:flex;align-items:center;gap:10px;padding:14px 19px;
+ border:1px solid #C1874D;border-radius:999px;
+ background:linear-gradient(135deg,#B9783F,#92572F);color:#fff;
+ box-shadow:0 12px 32px rgba(35,28,18,.28);
+ font-size:13px;font-weight:750;letter-spacing:.1px;
+ transition:transform .18s ease,box-shadow .18s ease
+}
+.assistant-launcher:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(35,28,18,.34)}
+.assistant-dock{
+ position:fixed;inset:0;z-index:1000;pointer-events:none;
+ display:flex;align-items:flex-end;justify-content:flex-end;
+ padding:24px 28px
+}
+.assistant-dock .assistant-window{
+ pointer-events:auto;width:min(420px,calc(100vw - 32px));
+ height:min(650px,calc(100dvh - 110px));min-height:380px;
+ border-radius:20px;box-shadow:0 22px 75px rgba(20,20,15,.28);
+ animation:assistant-pop .18s ease-out
+}
+@keyframes assistant-pop{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.assistant-dock .assistant-header{flex-shrink:0}
+.assistant-dock .assistant-messages{min-height:0}
+.assistant-dock .assistant-composer{flex-shrink:0}
+.assistant-dock .assistant-disclaimer{flex-shrink:0}
+.assistant-dock .assistant-header .icon-button{margin-left:auto}
+.app.dark .assistant-launcher{background:linear-gradient(135deg,#B9783F,#92572F);border-color:#C1874D;color:#fff}
+.app.dark .assistant-dock .assistant-window{background:#1B1E19;border-color:#45493B}
+@media(max-width:600px){
+ .assistant-launcher{right:16px;bottom:16px;padding:13px 16px}
+ .assistant-dock{padding:0}
+ .assistant-dock .assistant-window{width:100%;height:100dvh;max-height:100dvh;min-height:0;border-radius:0}
+}
