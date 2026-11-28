@@ -518,3 +518,47 @@ td>b{font-size:13px}td small{font-size:10px}
 .app.dark .sidebar-service-row{border-color:#34382F;color:#B7BAAD}
 .app.dark .sidebar-service-row>b{color:#F1F0E9}
 @media(max-width:760px){.sidebar-service-health{display:none}}
+
+/* Pragati CRM assistant */
+.assistant-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(17,20,15,.48);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:20px}
+.assistant-window{width:min(590px,100%);height:min(720px,calc(100vh - 40px));background:#FFFEFB;border:1px solid #E7E1D6;border-radius:20px;box-shadow:0 24px 80px #0003;display:flex;flex-direction:column;overflow:hidden;color:#252820}
+.assistant-header{display:flex;align-items:center;gap:12px;padding:17px 19px;border-bottom:1px solid #E7E1D6;background:#fffefa}
+.assistant-avatar{width:40px;height:40px;border-radius:13px;background:#E8EEE2;color:#456448;display:grid;place-items:center}
+.assistant-header>div:nth-child(2){flex:1;display:flex;flex-direction:column;gap:4px}
+.assistant-header b{font-size:14px}.assistant-header small{font-size:10px;color:#77796F;display:flex;align-items:center;gap:6px}
+.assistant-header small i{width:7px;height:7px;border-radius:50%;background:#65A875}
+.assistant-messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.assistant-message{display:flex;justify-content:flex-start}.assistant-message.user-message{justify-content:flex-end}
+.assistant-bubble{max-width:88%;padding:12px 14px;border-radius:14px 14px 14px 4px;background:#F0F1E9;color:#30362D;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.user-message .assistant-bubble{background:#36563D;color:#fff;border-radius:14px 14px 4px 14px}
+.assistant-bubble p{margin:0}
+.assistant-results{margin-top:12px;border-top:1px solid #dce1d5;padding-top:10px}
+.assistant-results>b{display:block;font-size:11px;margin-bottom:7px}
+.assistant-result{padding:8px 0;border-top:1px solid #e2e5dc;font-weight:650;font-size:11px}
+.assistant-result small{display:block;font-weight:400;color:#77796F;font-size:10px;margin-top:2px}
+.assistant-typing{font-size:11px;color:#8a8d80;padding:5px 2px}
+.assistant-suggestions{padding:0 20px 13px;display:flex;flex-wrap:wrap;gap:7px}
+.assistant-suggestions>span{width:100%;font-size:9px;letter-spacing:1px;font-weight:800;color:#96988d}
+.assistant-suggestions button{background:#F7F5EF;border:1px solid #E7E1D6;color:#4C5D49;border-radius:18px;padding:8px 11px;font-size:10px;text-align:left}
+.assistant-suggestions button:hover{background:#E8EEE2;border-color:#C9D7C3}
+.assistant-composer{margin:0 16px;padding:7px 8px 7px 14px;border:1px solid #DEDCCF;border-radius:13px;display:flex;gap:8px;background:#fff}
+.assistant-composer input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#252820;font-size:12px}
+.assistant-composer button{width:36px;height:36px;border:0;border-radius:10px;background:#36563D;color:#fff;display:grid;place-items:center}
+.assistant-composer button:disabled{opacity:.4}
+.assistant-disclaimer{text-align:center;padding:9px 12px 12px;color:#99998e;font-size:9px}
+.app.dark .assistant-window{background:#1B1E19;border-color:#34382F;color:#F1F0E9}
+.app.dark .assistant-header{background:#181B16;border-color:#34382F}
+.app.dark .assistant-avatar{background:#34382B;color:#D8B27B}
+.app.dark .assistant-header small{color:#A3A69A}
+.app.dark .assistant-bubble{background:#292D24;color:#EEECE2}
+.app.dark .user-message .assistant-bubble{background:#526044;color:#fff}
+.app.dark .assistant-results{border-color:#45493B}
+.app.dark .assistant-result{border-color:#3A3E32}
+.app.dark .assistant-result small,.app.dark .assistant-typing{color:#A3A69A}
+.app.dark .assistant-suggestions>span{color:#A3A69A}
+.app.dark .assistant-suggestions button{background:#242820;border-color:#414638;color:#E5E5D9}
+.app.dark .assistant-suggestions button:hover{background:#34382B}
+.app.dark .assistant-composer{background:#141712;border-color:#414638}
+.app.dark .assistant-composer input{color:#F1F0E9}
+.app.dark .assistant-composer button{background:#A96D3C}
+@media(max-width:600px){.assistant-backdrop{padding:0}.assistant-window{height:100dvh;max-height:100dvh;border-radius:0}.assistant-messages{padding:15px}}
