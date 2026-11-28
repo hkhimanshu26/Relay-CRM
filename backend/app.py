@@ -262,6 +262,105 @@ def create_app():
                         "trend": trend, "latest_activity": [serialize_activity(a) for a in activity]})
 
 
+    @app.get("/api/analytics")
+    def analytics():
+        """Read-only analytics calculated from existing CRM records."""
+        period = request.args.get("period", "30d").lower()
+        today = date.today()
+        if period == "7d":
+            start_day = today - timedelta(days=6)
+        elif period == "30d":
+            start_day = today - timedelta(days=29)
+        elif period == "90d":
+            start_day = today - timedelta(days=89)
+        elif period == "12m":
+            start_day = today.replace(day=1) - timedelta(days=365)
+        elif period == "all":
+            start_day = None
+        else:
+            return jsonify({"error": "Period must be 7d, 30d, 90d, 12m or all."}), 400
+
+        request_query = ServiceRequest.query
+        customer_query = Customer.query
+        if start_day:
+            start_at = datetime.combine(start_day, datetime.min.time())
+            request_query = request_query.filter(ServiceRequest.created_at >= start_at)
+            customer_query = customer_query.filter(Customer.created_at >= start_at)
+
+        total_requests = request_query.count()
+        status_counts = {
+            status: request_query.filter(ServiceRequest.status == status).count()
+            for status in ["Pending", "In Progress", "Completed"]
+        }
+        priority_counts = {
+            priority: request_query.filter(ServiceRequest.priority == priority).count()
+            for priority in ["Low", "Medium", "High"]
+        }
+        overdue_count = request_query.filter(
+            ServiceRequest.due_date < today,
+            ServiceRequest.status != "Completed"
+        ).count()
+        total_customers = customer_query.count()
+        completed = status_counts["Completed"]
+        completion_rate = round((completed / total_requests) * 100, 1) if total_requests else 0
+
+        # Use daily buckets for short ranges and monthly buckets for longer ranges.
+        if period in ("7d", "30d", "90d"):
+            bucket_days = 7 if period == "7d" else (30 if period == "30d" else 90)
+            trend_start = today - timedelta(days=bucket_days - 1)
+            trend = []
+            for offset in range(bucket_days - 1, -1, -1):
+                day = today - timedelta(days=offset)
+                day_start = datetime.combine(day, datetime.min.time())
+                next_day = day_start + timedelta(days=1)
+                count = request_query.filter(
+                    ServiceRequest.created_at >= day_start,
+                    ServiceRequest.created_at < next_day
+                ).count()
+                trend.append({"label": day.strftime("%d %b"), "requests": count})
+        else:
+            trend = []
+            month_start = today.replace(day=1)
+            for offset in range(11, -1, -1):
+                year = month_start.year
+                month = month_start.month - offset
+                while month <= 0:
+                    month += 12
+                    year -= 1
+                bucket_start = date(year, month, 1)
+                next_month = date(year + (month == 12), 1 if month == 12 else month + 1, 1)
+                count = request_query.filter(
+                    ServiceRequest.created_at >= datetime.combine(bucket_start, datetime.min.time()),
+                    ServiceRequest.created_at < datetime.combine(next_month, datetime.min.time())
+                ).count()
+                trend.append({"label": bucket_start.strftime("%b %y"), "requests": count})
+
+        top_customers = db.session.query(
+            Customer.name, func.count(ServiceRequest.id).label("request_count")
+        ).join(ServiceRequest, ServiceRequest.customer_id == Customer.id)
+        if start_day:
+            top_customers = top_customers.filter(ServiceRequest.created_at >= datetime.combine(start_day, datetime.min.time()))
+        top_customers = top_customers.group_by(Customer.id, Customer.name).order_by(
+            func.count(ServiceRequest.id).desc()
+        ).limit(5).all()
+
+        return jsonify({
+            "period": period,
+            "start_date": start_day.isoformat() if start_day else None,
+            "end_date": today.isoformat(),
+            "total_requests": total_requests,
+            "total_customers": total_customers,
+            "pending": status_counts["Pending"],
+            "in_progress": status_counts["In Progress"],
+            "completed": completed,
+            "overdue": overdue_count,
+            "completion_rate": completion_rate,
+            "priorities": priority_counts,
+            "trend": trend,
+            "top_customers": [{"name": name, "requests": count} for name, count in top_customers]
+        })
+
+
     @app.post("/api/assistant")
     def crm_assistant():
         data = request.get_json(silent=True) or {}
