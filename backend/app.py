@@ -261,6 +261,68 @@ def create_app():
                         "completed": counts["Completed"], "overdue": overdue,
                         "trend": trend, "latest_activity": [serialize_activity(a) for a in activity]})
 
+
+    @app.post("/api/assistant")
+    def crm_assistant():
+        data = request.get_json(silent=True) or {}
+        question = (data.get("question") or "").strip()
+        if not question:
+            return jsonify({"error": "Please enter a question."}), 400
+        if len(question) > 300:
+            return jsonify({"error": "Please keep your question under 300 characters."}), 400
+
+        q = question.lower()
+        today = date.today()
+        base = ServiceRequest.query.join(Customer)
+        rows = []
+        title = "CRM database results"
+
+        if any(x in q for x in ["overdue", "late", "past due"]):
+            found = base.filter(ServiceRequest.due_date < today, ServiceRequest.status != "Completed").order_by(ServiceRequest.due_date.asc()).limit(20).all()
+            title = "Overdue requests"
+            rows = [{"title": r.title, "customer": r.customer.name, "status": r.status, "priority": r.priority, "due_date": r.due_date.isoformat() if r.due_date else None} for r in found]
+            answer = f"There are {len(found)} overdue request(s) shown below." if found else "There are no overdue requests in your CRM."
+        elif "high priority" in q or "urgent" in q:
+            found = base.filter(ServiceRequest.priority == "High", ServiceRequest.status != "Completed").order_by(ServiceRequest.created_at.desc()).limit(20).all()
+            title = "High-priority open requests"
+            rows = [{"title": r.title, "customer": r.customer.name, "status": r.status, "priority": r.priority, "due_date": r.due_date.isoformat() if r.due_date else None} for r in found]
+            answer = f"I found {len(found)} open high-priority request(s)." if found else "There are no open high-priority requests."
+        elif "request" in q and any(x in q for x in ["pending", "in progress", "completed", "all"]):
+            status = "In Progress" if "in progress" in q else ("Pending" if "pending" in q else ("Completed" if "completed" in q else None))
+            query = base.filter(ServiceRequest.status == status) if status else base
+            found = query.order_by(ServiceRequest.created_at.desc()).limit(20).all()
+            title = f"{status or 'All'} requests"
+            rows = [{"title": r.title, "customer": r.customer.name, "status": r.status, "priority": r.priority, "due_date": r.due_date.isoformat() if r.due_date else None} for r in found]
+            count = query.count()
+            answer = f"There are {count} {status.lower() if status else 'total'} request(s). Showing up to 20 below."
+        elif "customer" in q and any(x in q for x in ["how many", "total", "count", "number"]):
+            count = Customer.query.count()
+            answer = f"There are {count} customer(s) in your CRM."
+            title = "Customer summary"
+        elif "request" in q and any(x in q for x in ["how many", "total", "count", "number"]):
+            total = ServiceRequest.query.count()
+            pending = ServiceRequest.query.filter_by(status="Pending").count()
+            progress = ServiceRequest.query.filter_by(status="In Progress").count()
+            complete = ServiceRequest.query.filter_by(status="Completed").count()
+            overdue = ServiceRequest.query.filter(ServiceRequest.due_date < today, ServiceRequest.status != "Completed").count()
+            answer = f"You have {total} requests in total: {pending} pending, {progress} in progress, {complete} completed, and {overdue} overdue."
+            title = "Request summary"
+        else:
+            term = question.strip(" ?.!") 
+            customers = Customer.query.filter(db.or_(Customer.name.ilike(f"%{term}%"), Customer.organisation.ilike(f"%{term}%"), Customer.email.ilike(f"%{term}%"))).limit(8).all()
+            matched = base.filter(db.or_(ServiceRequest.title.ilike(f"%{term}%"), ServiceRequest.description.ilike(f"%{term}%"), Customer.name.ilike(f"%{term}%"), Customer.organisation.ilike(f"%{term}%"))).order_by(ServiceRequest.created_at.desc()).limit(15).all()
+            if customers:
+                title = "Matching customers"
+                rows = [{"name": c.name, "organisation": c.organisation, "email": c.email, "phone": c.phone, "open_requests": sum(1 for r in c.requests if r.status != "Completed")} for c in customers]
+                answer = f"I found {len(customers)} matching customer(s). Their contact details and open request counts are below."
+            elif matched:
+                title = "Matching requests"
+                rows = [{"title": r.title, "customer": r.customer.name, "status": r.status, "priority": r.priority, "due_date": r.due_date.isoformat() if r.due_date else None} for r in matched]
+                answer = f"I found {len(matched)} matching request(s)."
+            else:
+                answer = "I couldn't find a matching customer or request. Try a customer name, organisation, request title, or ask for pending, completed, high-priority or overdue requests."
+        return jsonify({"answer": answer, "title": title, "results": rows})
+
     @app.get("/api/export/requests.csv")
     def export_requests():
         output = io.StringIO()
