@@ -16,11 +16,16 @@ function App() {
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState(null)
   const [toast, setToast] = useState('')
-  const [dark, setDark] = useState(false)
+  const [dark, setDark] = useState(() => localStorage.getItem('pragati-theme') === 'dark')
+  const [workspaceName, setWorkspaceName] = useState(() => localStorage.getItem('pragati-workspace') || 'Pragati')
+  const [workspaceDraft, setWorkspaceDraft] = useState(() => localStorage.getItem('pragati-workspace') || 'Pragati')
+  const [profileName, setProfileName] = useState(() => localStorage.getItem('pragati-profile') || 'Himanshu Kumar')
+  const [profileDraft, setProfileDraft] = useState(() => localStorage.getItem('pragati-profile') || 'Himanshu Kumar')
   const [modal, setModal] = useState(null)
   const [busy, setBusy] = useState(false)
   const searchRef = useRef(null)
 
+  useEffect(() => { localStorage.setItem('pragati-theme', dark ? 'dark' : 'light') }, [dark])
   const notify = msg => { setToast(msg); window.clearTimeout(notify.timer); notify.timer = window.setTimeout(() => setToast(''), 3000) }
   const api = useCallback(async (path, options={}) => {
     const res = await fetch(`${API}${path}`, { ...options, cache:'no-store', headers:{'Content-Type':'application/json', ...(options.headers||{})} })
@@ -114,7 +119,7 @@ function App() {
   return <div className={dark?'app dark':'app'}>
     <aside className="sidebar">
       <div className="brand"><div className="brand-symbol"><svg viewBox="0 0 64 64" role="img" aria-label="Pragati lotus logo"><g fill="none" stroke="#F4A62A" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M32 48C19 39 17 25 32 9c15 16 13 30 0 39Z"/><path d="M29 47C14 43 7 33 8 22c13 1 22 9 24 25"/><path d="M35 47c15-4 22-14 21-25-13 1-22 9-24 25"/><path d="M20 49c7 5 17 5 24 0"/></g><path d="M32 50v7" stroke="#F4A62A" strokeWidth="3" strokeLinecap="round"/></svg></div><span>Pragati</span><small>Customer &amp; Service Management</small></div>
-      <div className="workspace"><div className="workspace-icon">P</div><div><b>Pragati</b><small>Workspace</small></div><ChevronDown size={17}/></div>
+      <div className="workspace"><div className="workspace-icon">P</div><div><b>{workspaceName}</b><small>Workspace</small></div><ChevronDown size={17}/></div>
       <div className="nav-label">MAIN MENU</div>
       <nav>
         <button className={page==='Dashboard'?'nav-item active':'nav-item'} onClick={()=>setPage('Dashboard')}><LayoutDashboard size={18}/>Dashboard</button>
@@ -123,10 +128,10 @@ function App() {
         <button className={page==='Customers'?'nav-item active':'nav-item'} onClick={()=>setPage('Customers')}><Users size={18}/>Customers</button>
       </nav>
       <div className="sidebar-bottom">
-        <div className="sidebar-motto"><span>✦</span><p>Made for teams<br/>that move work forward</p></div>
+        <div className="sidebar-motto"><p>Made for teams<br/>that move work forward</p></div>
         <div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Visit our help center for tips and guides.</p><button onClick={()=>notify('Help center coming soon')}>Visit help center <ArrowUpRight size={13}/></button></div>
-        <button className="nav-item"><Settings size={18}/>Settings</button>
-        <div className="profile"><div className="avatar avatar-purple">HK</div><div><b>Himanshu Kumar</b><small>Workspace admin</small></div><MoreHorizontal size={18}/></div>
+        <button className={page==='Settings'?'nav-item active':'nav-item'} onClick={()=>setPage('Settings')}><Settings size={18}/>Settings</button>
+        <div className="profile"><div className="avatar avatar-purple">{initials(profileName)}</div><div><b>{profileName}</b><small>Workspace admin</small></div><MoreHorizontal size={18}/></div>
       </div>
     </aside>
 
@@ -145,6 +150,7 @@ function App() {
       {page==='Board' && <Board requests={filteredRequests} onDrop={updateRequest} setSelected={setSelected} onNew={()=>setModal({type:'request'})}/>}
       {page==='Requests' && <RequestsPage requests={filteredRequests} setSelected={setSelected} onNew={()=>setModal({type:'request'})} onExport={exportCsv} onDelete={deleteRequest} />}
       {page==='Customers' && <CustomersPage customers={filteredCustomers} onNew={()=>setModal({type:'customer'})} onEdit={c=>setModal({type:'customer', item:c})} onDelete={deleteCustomer}/>}
+      {page==='Settings' && <SettingsPage dark={dark} setDark={setDark} workspaceDraft={workspaceDraft} setWorkspaceDraft={setWorkspaceDraft} profileDraft={profileDraft} setProfileDraft={setProfileDraft} onSave={()=>{const w=workspaceDraft.trim()||'Pragati';const p=profileDraft.trim()||'Workspace Admin';setWorkspaceName(w);setProfileName(p);setWorkspaceDraft(w);setProfileDraft(p);localStorage.setItem('pragati-workspace',w);localStorage.setItem('pragati-profile',p);notify('Settings saved successfully')}} onReset={()=>{setWorkspaceDraft('Pragati');setProfileDraft('Himanshu Kumar');setDark(false);setWorkspaceName('Pragati');setProfileName('Himanshu Kumar');localStorage.removeItem('pragati-workspace');localStorage.removeItem('pragati-profile');localStorage.setItem('pragati-theme','light');notify('Settings reset')}}/>}
       <footer className="footer"><span>© 2026 Pragati</span><span>Made for teams that move work forward</span></footer>
     </main>
 
