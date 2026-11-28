@@ -248,7 +248,12 @@ def create_app():
         trend = []
         for offset in range(13, -1, -1):
             day = today - timedelta(days=offset)
-            count = ServiceRequest.query.filter(func.date(ServiceRequest.created_at) == day.isoformat()).count()
+            day_start = datetime.combine(day, datetime.min.time())
+            next_day = day_start + timedelta(days=1)
+            count = ServiceRequest.query.filter(
+                ServiceRequest.created_at >= day_start,
+                ServiceRequest.created_at < next_day
+            ).count()
             trend.append({"date": day.strftime("%b %d"), "count": count})
         activity = Activity.query.order_by(Activity.created_at.desc()).limit(8).all()
         return jsonify({"total_requests": total, "total_customers": Customer.query.count(),
