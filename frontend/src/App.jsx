@@ -31,10 +31,38 @@ function App() {
   const refresh = useCallback(async () => {
     setBusy(true)
     try {
-      const [cs, rs, ds] = await Promise.all([api('/customers'), api('/requests'), api('/dashboard')])
-      setCustomers(cs); setRequests(rs); setDashboard(ds)
-      if (selected) setSelected(rs.find(r => r.id === selected.id) || null)
-    } catch (e) { notify(e.message) } finally { setBusy(false) }
+      const results = await Promise.allSettled([
+        api('/customers'),
+        api('/requests'),
+        api('/dashboard')
+      ])
+      const [customersResult, requestsResult, dashboardResult] = results
+      const errors = []
+
+      if (customersResult.status === 'fulfilled') {
+        setCustomers(Array.isArray(customersResult.value) ? customersResult.value : [])
+      } else {
+        errors.push('Customers: ' + customersResult.reason.message)
+      }
+
+      if (requestsResult.status === 'fulfilled') {
+        const nextRequests = Array.isArray(requestsResult.value) ? requestsResult.value : []
+        setRequests(nextRequests)
+        if (selected) setSelected(nextRequests.find(r => r.id === selected.id) || null)
+      } else {
+        errors.push('Requests: ' + requestsResult.reason.message)
+      }
+
+      if (dashboardResult.status === 'fulfilled') {
+        setDashboard(dashboardResult.value)
+      } else {
+        errors.push('Dashboard: ' + dashboardResult.reason.message)
+      }
+
+      if (errors.length) notify(errors.join(' | '))
+    } finally {
+      setBusy(false)
+    }
   }, [api, selected])
   useEffect(() => { refresh() }, [])
   useEffect(() => {
