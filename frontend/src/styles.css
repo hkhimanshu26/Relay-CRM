@@ -236,3 +236,28 @@ td>b{font-size:13px}td small{font-size:10px}
 .settings-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
 .dark .settings-field input{background:#171d31}
 @media(max-width:760px){.settings-panel{padding:19px}.settings-actions{flex-wrap:wrap}}
+
+/* Richer Pragati sidebar: quick actions and live workspace summary */
+.sidebar{gap:0}
+.sidebar-quick-create{margin:0 2px 17px;padding:13px;border:1px solid #344b78;border-radius:14px;background:linear-gradient(145deg,#1b3159,#172746);box-shadow:0 8px 22px #060f2455}
+.sidebar-quick-head{display:flex;align-items:center;gap:7px;color:#9eafd0;font-size:9px;letter-spacing:1.2px;font-weight:800;margin-bottom:12px}
+.sidebar-quick-head small{font-size:9px;letter-spacing:0;color:#a8cbbd;margin-left:auto;font-weight:600}
+.sidebar-live-dot{width:6px;height:6px;border-radius:50%;background:#55d6a0;box-shadow:0 0 0 3px #55d6a020}
+.sidebar-create-button{width:100%;display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #526ca5;border-radius:10px;background:linear-gradient(100deg,#536fe0,#4059bd);color:#fff;text-align:left;box-shadow:0 5px 14px #08163355}
+.sidebar-create-button>span{width:27px;height:27px;border-radius:8px;background:#ffffff24;display:grid;place-items:center}
+.sidebar-create-button b{font-size:11px;flex:1}
+.sidebar-create-button>svg{opacity:.8}
+.sidebar-create-button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.sidebar-insights{margin:0 2px 16px;padding:14px 13px;border:1px solid #2a3f67;border-radius:13px;background:#111f3b}
+.sidebar-insights-title{display:flex;align-items:center;gap:8px;color:#a9badb;font-size:9px;letter-spacing:1.15px;font-weight:800;margin-bottom:12px}
+.sidebar-insights-title svg{color:#f1ad43}
+.sidebar-insight-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #293b5d;color:#aebbd3;font-size:10px}
+.sidebar-insight-row b{font-size:12px;color:#f4f6ff;font-weight:700;font-variant-numeric:tabular-nums}
+.sidebar-motto{border-top:1px solid #2a3e63;margin:0 2px 10px;padding:13px 8px 10px}
+.sidebar-motto p{font-size:10px;letter-spacing:.1px;color:#aab8d2}
+.sidebar-bottom .help-card{margin-bottom:12px}
+.sidebar-bottom .profile{margin-top:12px}
+@media(max-width:760px){
+ .sidebar-quick-create,.sidebar-insights,.sidebar-motto{display:none}
+ .sidebar{gap:0}
+}
