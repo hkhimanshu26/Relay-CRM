@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Activity, AlertCircle, ArrowDownToLine, Bell, Check, ChevronDown, CircleHelp, Clock3, Command, LayoutDashboard, ListTodo, Moon, MoreHorizontal, Plus, Search, Settings, Sun, Users, X, Menu, MessageSquare, CalendarDays, ArrowUpRight, GripVertical, Send, Trash2, Pencil, Kanban, TrendingUp } from 'lucide-react'
+import { Activity, AlertCircle, ArrowDownToLine, Bell, Check, ChevronDown, CircleHelp, Clock3, Command, LayoutDashboard, ListTodo, Moon, MoreHorizontal, Plus, Search, Settings, Sun, Users, X, Menu, MessageSquare, CalendarDays, ArrowUpRight, GripVertical, Send, Trash2, Pencil, Kanban, TrendingUp, BarChart3, Download, RefreshCw } from 'lucide-react'
 
 const API = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
 const STATUSES = ['Pending', 'In Progress', 'Completed']
@@ -130,6 +130,7 @@ function App() {
         <button className={page==='Requests'?'nav-item active':'nav-item'} onClick={()=>setPage('Requests')}><ListTodo size={18}/>Requests <span className="nav-count">{requests.length}</span></button>
         <button className={page==='Board'?'nav-item active':'nav-item'} onClick={()=>setPage('Board')}><Kanban size={18}/>Board</button>
         <button className={page==='Customers'?'nav-item active':'nav-item'} onClick={()=>setPage('Customers')}><Users size={18}/>Customers</button>
+        <button className={page==='Analytics'?'nav-item active':'nav-item'} onClick={()=>setPage('Analytics')}><BarChart3 size={18}/>Analytics</button>
       </nav>
       <div className="sidebar-quick-create">
         <div className="sidebar-quick-head"><span>QUICK ACTION</span><span className="sidebar-live-dot"/> <small>Ready</small></div>
@@ -239,6 +240,35 @@ function SettingsPage({dark,setDark,workspaceDraft,setWorkspaceDraft,profileDraf
       <div className="settings-theme-row"><div><b>Dark mode</b><small>Use a darker interface that is easier on the eyes.</small></div><button className={dark?'settings-toggle on':'settings-toggle'} role="switch" aria-checked={dark} onClick={()=>setDark(!dark)}><span/></button></div>
       <div className="settings-actions"><button className="secondary-button" onClick={onReset}>Reset defaults</button><button className="primary-button" onClick={onSave}><Check size={15}/>Save changes</button></div>
     </section>
+  </div>
+}
+
+function AnalyticsPage({api,notify}) {
+  const [period,setPeriod]=useState('30d'),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState('')
+  const [updatedAt,setUpdatedAt]=useState(null)
+  const load=useCallback(async()=>{setLoading(true);setError('');try{const result=await api('/analytics?period='+period);setData(result);setUpdatedAt(new Date())}catch(e){setError(e.message||'Unable to load analytics.')}finally{setLoading(false)}},[api,period])
+  useEffect(()=>{load()},[load])
+  const maxTrend=Math.max(1,...(data?.trend||[]).map(x=>x.requests)),total=data?.total_requests||0
+  const statusRows=[{label:'Pending',value:data?.pending||0,cls:'pending'},{label:'In progress',value:data?.in_progress||0,cls:'progress'},{label:'Completed',value:data?.completed||0,cls:'complete'}]
+  const priorityRows=[{label:'High',value:data?.priorities?.High||0,cls:'high'},{label:'Medium',value:data?.priorities?.Medium||0,cls:'medium'},{label:'Low',value:data?.priorities?.Low||0,cls:'low'}]
+  const exportReport=()=>{if(!data)return;const rows=[['Pragati CRM Analytics'],['Period',period],['Start date',data.start_date||'All time'],['End date',data.end_date],['Total requests',data.total_requests],['Total customers',data.total_customers],['Pending',data.pending],['In progress',data.in_progress],['Completed',data.completed],['Completion rate',data.completion_rate+'%'],['Overdue',data.overdue],[],['Priority','Requests'],...priorityRows.map(x=>[x.label,x.value]),[],['Date','New requests'],...(data.trend||[]).map(x=>[x.label,x.requests]),[],['Top customers','Requests'],...(data.top_customers||[]).map(x=>[x.name,x.requests])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const link=document.createElement('a');link.href=url;link.download='pragati-analytics-'+period+'.csv';link.click();URL.revokeObjectURL(url);notify('Analytics report exported')}
+  return <div className="content analytics-page">
+    <div className="page-heading analytics-heading"><div><div className="eyebrow">INSIGHTS & PERFORMANCE</div><h1>Analytics</h1><p>Understand service performance and customer activity across your workspace.</p></div><div className="analytics-actions"><select className="analytics-period" aria-label="Analytics date range" value={period} onChange={e=>setPeriod(e.target.value)}><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="12m">Last 12 months</option><option value="all">All time</option></select><button className="secondary-button" onClick={load} disabled={loading}><RefreshCw size={15}/>Refresh</button><button className="primary-button" onClick={exportReport} disabled={!data||loading}><Download size={15}/>Export report</button></div></div>
+    {error&&<div className="analytics-error"><AlertCircle size={17}/><span>{error}</span><button onClick={load}>Try again</button></div>}
+    {loading&&!data&&<div className="panel analytics-loading"><RefreshCw size={20}/>Loading your CRM analytics…</div>}
+    {data&&<>
+      <div className="analytics-meta"><span>Reporting period: <b>{data.start_date?dateLabel(data.start_date)+' – '+dateLabel(data.end_date):'All recorded data'}</b></span><span>{updatedAt?'Updated '+updatedAt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''}</span></div>
+      <div className="analytics-metrics"><Metric label="Total requests" value={data.total_requests} note="Created in selected period" icon={<ListTodo/>} tone="violet"/><Metric label="Completion rate" value={data.completion_rate+'%'} note={data.completed+' completed requests'} icon={<Check/>} tone="green"/><Metric label="Overdue requests" value={data.overdue} note="Open requests past due date" icon={<AlertCircle/>} tone="red"/><Metric label="Customers added" value={data.total_customers} note="Created in selected period" icon={<Users/>} tone="blue"/></div>
+      <div className="analytics-grid">
+        <section className="panel analytics-trend-panel"><div className="panel-head"><div><h3>Request volume</h3><p>New requests created during this period</p></div><span className="analytics-total">{total} total</span></div><div className="analytics-bars" role="img" aria-label="New requests trend chart">{(data.trend||[]).map((item,i)=><div className="analytics-bar-column" key={item.label+'-'+i} title={item.label+': '+item.requests+' requests'}><div className="analytics-bar-track"><div className="analytics-bar-fill" style={{height:(item.requests?Math.max(5,item.requests/maxTrend*100):0)+'%'}}/></div><span>{item.label}</span></div>)}</div>{!total&&<div className="analytics-chart-empty">No requests were created in this reporting period.</div>}</section>
+        <section className="panel analytics-status-panel"><div className="panel-head"><div><h3>Request status</h3><p>Current status of requests created in this period</p></div></div><div className="analytics-status-content"><div className="analytics-donut" style={{'--pending':total?data.pending/total*100:0,'--progress':total?(data.pending+data.in_progress)/total*100:0}}><div><strong>{total}</strong><small>Total</small></div></div><div className="analytics-legend">{statusRows.map(row=><div className="analytics-legend-row" key={row.label}><span><i className={'analytics-legend-dot '+row.cls}/>{row.label}</span><b>{row.value}<small>{total?' · '+(row.value/total*100).toFixed(0)+'%':''}</small></b></div>)}</div></div></section>
+      </div>
+      <div className="analytics-grid analytics-lower-grid">
+        <section className="panel analytics-priority-panel"><div className="panel-head"><div><h3>Priority distribution</h3><p>Workload by request priority</p></div></div><div className="analytics-priorities">{priorityRows.map(row=><div className="analytics-priority-row" key={row.label}><div><span>{row.label} priority</span><b>{row.value}</b></div><div className="analytics-progress-track"><i className={'analytics-progress-fill '+row.cls} style={{width:(total?row.value/total*100:0)+'%'}}/></div></div>)}</div></section>
+        <section className="panel analytics-customers-panel"><div className="panel-head"><div><h3>Top customers</h3><p>Customers with the most requests in this period</p></div></div>{(data.top_customers||[]).length?<div className="analytics-customer-list">{data.top_customers.map((customer,i)=><div className="analytics-customer-row" key={customer.name}><span className="analytics-rank">{i+1}</span><div><b>{customer.name}</b><small>{customer.requests} {customer.requests===1?'request':'requests'}</small></div><strong>{customer.requests}</strong></div>)}</div>:<div className="analytics-chart-empty">No customer requests in this period yet.</div>}</section>
+      </div>
+      <div className="analytics-footnote">Metrics are calculated from existing CRM records. Customer count reflects customers created in the selected period; top customers are ranked by requests created in that period.</div>
+    </>}
   </div>
 }
 
