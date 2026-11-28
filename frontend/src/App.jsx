@@ -171,6 +171,7 @@ function App() {
       <footer className="footer"><span>© 2026 Pragati</span><span>Made for teams that move work forward</span></footer>
     </main>
 
+    {!chatOpen && <button className="assistant-launcher" onClick={()=>setChatOpen(true)} aria-label="Open Pragati Assistant"><MessageSquare size={20}/><span>Ask Pragati</span></button>}
     {chatOpen && <CrmAssistant api={api} onClose={()=>setChatOpen(false)}/>}
     {selected && <RequestDrawer request={requests.find(r=>r.id===selected.id)||selected} onClose={()=>setSelected(null)} onUpdate={updateRequest} onNote={addNote} onDelete={deleteRequest}/>}
     {modal && <Modal type={modal.type} item={modal.item} customers={customers} onClose={()=>setModal(null)} onSave={modal.type==='request'?saveRequest:saveCustomer}/>}
@@ -195,8 +196,8 @@ function CrmAssistant({api,onClose}) {
   catch(e){setMessages(prev=>[...prev,{role:'assistant',answer:e.message||'I could not reach the CRM database. Please try again.'}]);}
   finally{setLoading(false);}
  }
- return <div className="assistant-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
-  <section className="assistant-window">
+ return <div className="assistant-dock">
+  <section className="assistant-window" role="dialog" aria-label="Pragati Assistant">
    <header className="assistant-header"><div className="assistant-avatar"><MessageSquare size={19}/></div><div><b>Pragati Assistant</b><small><i/> Connected to your CRM data</small></div><button className="icon-button" onClick={onClose}><X size={18}/></button></header>
    <div className="assistant-messages">{messages.map((m,i)=><div className={m.role==='user'?'assistant-message user-message':'assistant-message'} key={i}><div className="assistant-bubble">{m.role==='user'?m.question:<><p>{m.answer}</p>{m.title&&m.results?.length>0&&<div className="assistant-results"><b>{m.title}</b>{m.results.slice(0,8).map((r,j)=><div className="assistant-result" key={j}>{r.title||r.name}<small>{[r.customer,r.organisation,r.email,r.status,r.priority&&r.priority+' priority',r.open_requests!==undefined?r.open_requests+' open requests':null,r.due_date&&'Due '+r.due_date].filter(Boolean).join(' · ')}</small></div>)}</div>}</>}</div></div>)}{loading&&<div className="assistant-typing">Checking your CRM records…</div>}<div ref={endRef}/></div>
    {messages.length===1&&<div className="assistant-suggestions"><span>TRY ASKING</span>{suggestions.map(q=><button key={q} onClick={()=>send(q)}>{q}</button>)}</div>}
