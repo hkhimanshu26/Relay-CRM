@@ -161,6 +161,24 @@ function App() {
   </div>
 }
 
+
+function SettingsPage({dark,setDark,workspaceDraft,setWorkspaceDraft,profileDraft,setProfileDraft,onSave,onReset}) {
+  return <div className="content settings-page">
+    <div className="page-heading"><div><div className="eyebrow">PREFERENCES & CONFIGURATION</div><h1>Settings</h1><p>Manage your workspace appearance and profile preferences.</p></div></div>
+    <section className="panel settings-panel">
+      <div className="settings-section-head"><div className="settings-icon"><Settings size={19}/></div><div><h3>Workspace settings</h3><p>Update how your workspace is identified.</p></div></div>
+      <label className="settings-field">Workspace name<input value={workspaceDraft} onChange={e=>setWorkspaceDraft(e.target.value)} placeholder="Pragati" maxLength={40}/><small>This name appears in your sidebar.</small></label>
+      <div className="settings-divider"/>
+      <div className="settings-section-head"><div className="settings-icon"><Users size={19}/></div><div><h3>Profile</h3><p>Set the name displayed in your workspace.</p></div></div>
+      <label className="settings-field">Display name<input value={profileDraft} onChange={e=>setProfileDraft(e.target.value)} placeholder="Your name" maxLength={60}/></label>
+      <div className="settings-divider"/>
+      <div className="settings-section-head"><div className="settings-icon"><Sun size={19}/></div><div><h3>Appearance</h3><p>Choose the theme for your workspace.</p></div></div>
+      <div className="settings-theme-row"><div><b>Dark mode</b><small>Use a darker interface that is easier on the eyes.</small></div><button className={dark?'settings-toggle on':'settings-toggle'} role="switch" aria-checked={dark} onClick={()=>setDark(!dark)}><span/></button></div>
+      <div className="settings-actions"><button className="secondary-button" onClick={onReset}>Reset defaults</button><button className="primary-button" onClick={onSave}><Check size={15}/>Save changes</button></div>
+    </section>
+  </div>
+}
+
 function Dashboard({dashboard:d, requests, customers, setPage, setSelected}) {
   const total=d?.total_requests||0, max=Math.max(...(d?.trend||[]).map(x=>x.count),1)
   const activityText = a => a.message
