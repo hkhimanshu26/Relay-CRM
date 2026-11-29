@@ -254,8 +254,15 @@ function AnalyticsPage({api,notify}) {
   const priorityRows=[{label:'High',value:data?.priorities?.High||0,cls:'high'},{label:'Medium',value:data?.priorities?.Medium||0,cls:'medium'},{label:'Low',value:data?.priorities?.Low||0,cls:'low'}]
   const resolution=data?.resolution_time
   const resolutionTrend=(resolution?.trend||[]).filter(item=>item.resolved>0)
-  const maxResolution=Math.max(1,...resolutionTrend.map(item=>item.average_hours||0))
-  const formatHours=value=>value===null||value===undefined?'—':Number(value).toFixed(1)+' hrs'
+  const maxResolution=Math.max(1,...resolutionTrend.map(item=>item.average_minutes||0))
+  const formatDuration=value=>{
+    if(value===null||value===undefined)return '—'
+    const minutes=Number(value)
+    if(minutes>0&&minutes<1)return '<1 min'
+    if(minutes<60)return minutes.toFixed(minutes%1?1:0)+' min'
+    if(minutes<1440){const hours=minutes/60;return hours.toFixed(hours%1?1:0)+' hr'}
+    const days=minutes/1440;return days.toFixed(days%1?1:0)+' days'
+  }
   const comparison=data?.comparison
   const comparisonRows=comparison?[
     {label:'Requests',current:data.total_requests,previous:comparison.total_requests,change:comparison.requests_change},
@@ -264,7 +271,7 @@ function AnalyticsPage({api,notify}) {
     {label:'Completion rate',current:data.completion_rate,previous:comparison.completion_rate,change:comparison.completion_rate_change,suffix:'%'}
   ]:[]
   const comparisonText=row=>row.previous===0?(row.current===0?'No change':'New activity'):((row.change>0?'+':'')+row.change.toFixed(1)+'%')
-  const exportReport=()=>{if(!data)return;const rows=[['Pragati CRM Analytics'],['Period',period],['Start date',data.start_date||'All time'],['End date',data.end_date],['Total requests',data.total_requests],['Total customers',data.total_customers],['Pending',data.pending],['In progress',data.in_progress],['Completed',data.completed],['Completion rate',data.completion_rate+'%'],['Overdue',data.overdue],['Average resolution time (hours)',resolution?.average_hours??'N/A'],['Fastest resolution (hours)',resolution?.fastest_hours??'N/A'],['Longest resolution (hours)',resolution?.longest_hours??'N/A'],['Verified resolved requests',resolution?.resolved_count??0],['Completed without timestamp',resolution?.untracked_completed??0],[],['Priority','Requests'],...priorityRows.map(x=>[x.label,x.value]),[],['Date','New requests'],...(data.trend||[]).map(x=>[x.label,x.requests]),[],['Top customers','Requests'],...(data.top_customers||[]).map(x=>[x.name,x.requests])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const link=document.createElement('a');link.href=url;link.download='pragati-analytics-'+period+'.csv';link.click();URL.revokeObjectURL(url);notify('Analytics report exported')}
+  const exportReport=()=>{if(!data)return;const rows=[['Pragati CRM Analytics'],['Period',period],['Start date',data.start_date||'All time'],['End date',data.end_date],['Total requests',data.total_requests],['Total customers',data.total_customers],['Pending',data.pending],['In progress',data.in_progress],['Completed',data.completed],['Completion rate',data.completion_rate+'%'],['Overdue',data.overdue],['Average resolution time (minutes)',resolution?.average_minutes??'N/A'],['Fastest resolution (minutes)',resolution?.fastest_minutes??'N/A'],['Longest resolution (minutes)',resolution?.longest_minutes??'N/A'],['Verified resolved requests',resolution?.resolved_count??0],['Completed without timestamp',resolution?.untracked_completed??0],[],['Priority','Requests'],...priorityRows.map(x=>[x.label,x.value]),[],['Date','New requests'],...(data.trend||[]).map(x=>[x.label,x.requests]),[],['Top customers','Requests'],...(data.top_customers||[]).map(x=>[x.name,x.requests])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const link=document.createElement('a');link.href=url;link.download='pragati-analytics-'+period+'.csv';link.click();URL.revokeObjectURL(url);notify('Analytics report exported')}
   return <div className="content analytics-page">
     <div className="page-heading analytics-heading"><div><div className="eyebrow">INSIGHTS & PERFORMANCE</div><h1>Analytics</h1><p>Understand service performance and customer activity across your workspace.</p></div><div className="analytics-actions"><select className="analytics-period" aria-label="Analytics date range" value={period} onChange={e=>setPeriod(e.target.value)}><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="12m">Last 12 months</option><option value="all">All time</option></select><button className="secondary-button" onClick={load} disabled={loading}><RefreshCw size={15}/>Refresh</button><button className="primary-button" onClick={exportReport} disabled={!data||loading}><Download size={15}/>Export report</button></div></div>
     {error&&<div className="analytics-error"><AlertCircle size={17}/><span>{error}</span><button onClick={load}>Try again</button></div>}
@@ -277,13 +284,13 @@ function AnalyticsPage({api,notify}) {
         <div className="panel-head"><div><h3>Resolution time</h3><p>Time from request creation to its recorded Completed status</p></div><span className="analytics-total">{resolution.resolved_count} verified</span></div>
         <div className="analytics-resolution-layout">
           <div className="analytics-resolution-metrics">
-            <div className="analytics-resolution-card"><span>Average resolution</span><strong>{formatHours(resolution.average_hours)}</strong><small>Across verified completed requests</small></div>
-            <div className="analytics-resolution-card"><span>Fastest resolution</span><strong>{formatHours(resolution.fastest_hours)}</strong><small>Shortest recorded duration</small></div>
-            <div className="analytics-resolution-card"><span>Longest resolution</span><strong>{formatHours(resolution.longest_hours)}</strong><small>Longest recorded duration</small></div>
+            <div className="analytics-resolution-card"><span>Average resolution</span><strong>{formatDuration(resolution.average_minutes)}</strong><small>Across verified completed requests</small></div>
+            <div className="analytics-resolution-card"><span>Fastest resolution</span><strong>{formatDuration(resolution.fastest_minutes)}</strong><small>Shortest recorded duration</small></div>
+            <div className="analytics-resolution-card"><span>Longest resolution</span><strong>{formatDuration(resolution.longest_minutes)}</strong><small>Longest recorded duration</small></div>
           </div>
           <div className="analytics-resolution-trend">
             <div className="analytics-resolution-trend-head"><b>Resolution trend</b><small>Average hours by request creation date</small></div>
-            {resolutionTrend.length?<div className="analytics-resolution-bars">{resolutionTrend.map((item,i)=><div className="analytics-resolution-bar-row" key={item.label+"-"+i} title={item.label+": "+formatHours(item.average_hours)}><span>{item.label}</span><div><i style={{width:Math.max(3,(item.average_hours||0)/maxResolution*100)+"%"}}/></div><b>{formatHours(item.average_hours)}</b></div>)}</div>:<div className="analytics-chart-empty">No verified resolutions in this reporting period yet.</div>}
+            {resolutionTrend.length?<div className="analytics-resolution-bars">{resolutionTrend.map((item,i)=><div className="analytics-resolution-bar-row" key={item.label+"-"+i} title={item.label+": "+formatDuration(item.average_minutes)}><span>{item.label}</span><div><i style={{width:Math.max(3,(item.average_minutes||0)/maxResolution*100)+"%"}}/></div><b>{formatHours(item.average_hours)}</b></div>)}</div>:<div className="analytics-chart-empty">No verified resolutions in this reporting period yet.</div>}
           </div>
         </div>
         {resolution.untracked_completed>0&&<div className="analytics-resolution-note">{resolution.untracked_completed} completed {resolution.untracked_completed===1?"request has":"requests have"} no recorded completion timestamp and {resolution.untracked_completed===1?"is":"are"} excluded from resolution calculations.</div>}
