@@ -289,8 +289,8 @@ function AnalyticsPage({api,notify}) {
             <div className="analytics-resolution-card"><span>Longest resolution</span><strong>{formatDuration(resolution.longest_minutes)}</strong><small>Longest recorded duration</small></div>
           </div>
           <div className="analytics-resolution-trend">
-            <div className="analytics-resolution-trend-head"><b>Resolution trend</b><small>Average hours by request creation date</small></div>
-            {resolutionTrend.length?<div className="analytics-resolution-bars">{resolutionTrend.map((item,i)=><div className="analytics-resolution-bar-row" key={item.label+"-"+i} title={item.label+": "+formatDuration(item.average_minutes)}><span>{item.label}</span><div><i style={{width:Math.max(3,(item.average_minutes||0)/maxResolution*100)+"%"}}/></div><b>{formatHours(item.average_hours)}</b></div>)}</div>:<div className="analytics-chart-empty">No verified resolutions in this reporting period yet.</div>}
+            <div className="analytics-resolution-trend-head"><b>Resolution trend</b><small>Average resolution duration by request creation date</small></div>
+            {resolutionTrend.length?<div className="analytics-resolution-bars">{resolutionTrend.map((item,i)=><div className="analytics-resolution-bar-row" key={item.label+"-"+i} title={item.label+": "+formatDuration(item.average_minutes)}><span>{item.label}</span><div><i style={{width:Math.max(3,(item.average_minutes||0)/maxResolution*100)+"%"}}/></div><b>{formatDuration(item.average_minutes)}</b></div>)}</div>:<div className="analytics-chart-empty">No verified resolutions in this reporting period yet.</div>}
           </div>
         </div>
         {resolution.untracked_completed>0&&<div className="analytics-resolution-note">{resolution.untracked_completed} completed {resolution.untracked_completed===1?"request has":"requests have"} no recorded completion timestamp and {resolution.untracked_completed===1?"is":"are"} excluded from resolution calculations.</div>}
