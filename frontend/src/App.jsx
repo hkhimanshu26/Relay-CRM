@@ -8,6 +8,20 @@ const initials = name => (name || '?').split(' ').map(x => x[0]).slice(0,2).join
 const dateLabel = value => value ? new Date(value).toLocaleDateString(undefined, { month:'short', day:'numeric' }) : 'No due date'
 const timeLabel = value => value ? new Date(value).toLocaleString(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) : ''
 
+function downloadCsvFile(filename, headers, rows) {
+  const escapeCell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"'
+  const csv = [headers, ...rows].map(row => row.map(escapeCell).join(',')).join('\r\n')
+  const blob = new Blob(['\ufeff', csv], { type:'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 function App() {
   const [customers, setCustomers] = useState([])
   const [requests, setRequests] = useState([])
@@ -271,7 +285,15 @@ function AnalyticsPage({api,notify}) {
     {label:'Completion rate',current:data.completion_rate,previous:comparison.completion_rate,change:comparison.completion_rate_change,suffix:'%'}
   ]:[]
   const comparisonText=row=>row.previous===0?(row.current===0?'No change':'New activity'):((row.change>0?'+':'')+row.change.toFixed(1)+'%')
-  const exportReport=()=>{if(!data)return;const rows=[['Pragati CRM Analytics'],['Period',period],['Start date',data.start_date||'All time'],['End date',data.end_date],['Total requests',data.total_requests],['Total customers',data.total_customers],['Pending',data.pending],['In progress',data.in_progress],['Completed',data.completed],['Completion rate',data.completion_rate+'%'],['Overdue',data.overdue],['Average resolution time (minutes)',resolution?.average_minutes??'N/A'],['Fastest resolution (minutes)',resolution?.fastest_minutes??'N/A'],['Longest resolution (minutes)',resolution?.longest_minutes??'N/A'],['Verified resolved requests',resolution?.resolved_count??0],['Completed without timestamp',resolution?.untracked_completed??0],[],['Priority','Requests'],...priorityRows.map(x=>[x.label,x.value]),[],['Date','New requests'],...(data.trend||[]).map(x=>[x.label,x.requests]),[],['Top customers','Requests'],...(data.top_customers||[]).map(x=>[x.name,x.requests])];const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const link=document.createElement('a');link.href=url;link.download='pragati-analytics-'+period+'.csv';link.click();URL.revokeObjectURL(url);notify('Analytics report exported')}
+  const exportReport=()=>{
+    if(!data)return
+    const headers=['Record Type','Period','Start Date','End Date','Date / Customer','Requests','Total Requests','Total Customers','Pending','In Progress','Completed','Completion Rate (%)','Overdue','High Priority','Medium Priority','Low Priority','Average Resolution (minutes)','Fastest Resolution (minutes)','Longest Resolution (minutes)','Verified Resolved Requests','Completed Without Timestamp','Previous Period Requests','Previous Period Customers','Previous Period Completed','Previous Completion Rate (%)']
+    const summary=['Summary',period,data.start_date||'All time',data.end_date,'','',data.total_requests,data.total_customers,data.pending,data.in_progress,data.completed,data.completion_rate,data.overdue,data.priorities?.High||0,data.priorities?.Medium||0,data.priorities?.Low||0,resolution?.average_minutes??'',resolution?.fastest_minutes??'',resolution?.longest_minutes??'',resolution?.resolved_count??0,resolution?.untracked_completed??0,comparison?.total_requests??'',comparison?.total_customers??'',comparison?.completed??'',comparison?.completion_rate??'']
+    const trendRows=(data.trend||[]).map(item=>['Daily trend',period,data.start_date||'All time',data.end_date,item.label,item.requests,'','','','','','','','','','','','','','','','','',''])
+    const customerRows=(data.top_customers||[]).map(item=>['Top customer',period,data.start_date||'All time',data.end_date,item.name,item.requests,'','','','','','','','','','','','','','','','','',''])
+    downloadCsvFile('pragati-analytics-'+period+'.csv',headers,[summary,...trendRows,...customerRows])
+    notify('Analytics report exported')
+  }
   return <div className="content analytics-page">
     <div className="page-heading analytics-heading"><div><div className="eyebrow">INSIGHTS & PERFORMANCE</div><h1>Analytics</h1><p>Understand service performance and customer activity across your workspace.</p></div><div className="analytics-actions"><select className="analytics-period" aria-label="Analytics date range" value={period} onChange={e=>setPeriod(e.target.value)}><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="12m">Last 12 months</option><option value="all">All time</option></select><button className="secondary-button" onClick={load} disabled={loading}><RefreshCw size={15}/>Refresh</button><button className="primary-button" onClick={exportReport} disabled={!data||loading}><Download size={15}/>Export report</button></div></div>
     {error&&<div className="analytics-error"><AlertCircle size={17}/><span>{error}</span><button onClick={load}>Try again</button></div>}
