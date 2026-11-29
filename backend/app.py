@@ -560,8 +560,8 @@ def create_app():
 
             weekly_trend = []
             for week_offset in range(3, -1, -1):
-                week_end = today - timedelta(days=today.weekday() + 7 * week_offset)
-                week_start = week_end - timedelta(days=6)
+                week_start = today - timedelta(days=today.weekday() + 7 * week_offset)
+                week_end = week_start + timedelta(days=6)
                 week_start_at = datetime.combine(week_start, datetime.min.time())
                 week_end_at = datetime.combine(week_end + timedelta(days=1), datetime.min.time())
                 weekly_trend.append({
