@@ -266,7 +266,7 @@ function CrmAssistant({api,onClose,onOpenRequest,onOpenCustomer}) {
  }
  function renderCard(r,j) {
   const isRequest=r.type==='request';
-  return <button className="assistant-result assistant-result-card" key={r.type+'-'+r.id+'-'+j} onClick={()=>isRequest?onOpenRequest?.(r.id):onOpenCustomer?.(r.name)}>
+  return <button type="button" className="assistant-result assistant-result-card" key={r.type+'-'+r.id+'-'+j} aria-label={isRequest?'Open request '+r.id+': '+r.title:'Find customer '+r.name} onClick={event=>{event.preventDefault();event.stopPropagation();if(isRequest){onOpenRequest?.(Number(r.id))}else{onOpenCustomer?.(r.name)}}}>
    <span className="assistant-result-main"><b>{isRequest?'#'+r.id+' · '+r.title:r.name}</b><small>{isRequest?[r.customer,r.status,r.priority+' priority',r.due_date&&(r.is_overdue?'Overdue · ':'Due ')+r.due_date].filter(Boolean).join(' · '):'Customer · View customer requests'}</small></span>
    <span className="assistant-card-arrow">↗</span>
   </button>
