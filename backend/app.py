@@ -344,6 +344,46 @@ def create_app():
             func.count(ServiceRequest.id).desc()
         ).limit(5).all()
 
+        comparison = None
+        if start_day:
+            # Compare against the immediately preceding period of equal length.
+            period_days = (today - start_day).days + 1
+            previous_start = start_day - timedelta(days=period_days)
+            previous_end = start_day - timedelta(days=1)
+            previous_start_at = datetime.combine(previous_start, datetime.min.time())
+            previous_end_at = datetime.combine(start_day, datetime.min.time())
+            previous_requests = ServiceRequest.query.filter(
+                ServiceRequest.created_at >= previous_start_at,
+                ServiceRequest.created_at < previous_end_at
+            )
+            previous_total = previous_requests.count()
+            previous_completed = previous_requests.filter(
+                ServiceRequest.status == "Completed"
+            ).count()
+            previous_customers = Customer.query.filter(
+                Customer.created_at >= previous_start_at,
+                Customer.created_at < previous_end_at
+            ).count()
+            previous_rate = round((previous_completed / previous_total) * 100, 1) if previous_total else 0
+
+            def percent_change(current, previous):
+                if previous == 0:
+                    return 100.0 if current > 0 else 0.0
+                return round(((current - previous) / previous) * 100, 1)
+
+            comparison = {
+                "start_date": previous_start.isoformat(),
+                "end_date": previous_end.isoformat(),
+                "total_requests": previous_total,
+                "total_customers": previous_customers,
+                "completed": previous_completed,
+                "completion_rate": previous_rate,
+                "requests_change": percent_change(total_requests, previous_total),
+                "customers_change": percent_change(total_customers, previous_customers),
+                "completed_change": percent_change(completed, previous_completed),
+                "completion_rate_change": round(completion_rate - previous_rate, 1)
+            }
+
         return jsonify({
             "period": period,
             "start_date": start_day.isoformat() if start_day else None,
@@ -357,7 +397,8 @@ def create_app():
             "completion_rate": completion_rate,
             "priorities": priority_counts,
             "trend": trend,
-            "top_customers": [{"name": name, "requests": count} for name, count in top_customers]
+            "top_customers": [{"name": name, "requests": count} for name, count in top_customers],
+            "comparison": comparison
         })
 
 
