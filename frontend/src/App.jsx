@@ -231,7 +231,7 @@ function App() {
     </main>
 
     {!chatOpen && <button className="assistant-launcher" onClick={()=>setChatOpen(true)} aria-label="Open Pragati Assistant"><MessageSquare size={20}/><span>Ask Pragati</span></button>}
-    {chatOpen && <CrmAssistant api={api} onClose={()=>setChatOpen(false)}/>}
+    {chatOpen && <CrmAssistant api={api} onClose={()=>setChatOpen(false)} onOpenRequest={async id=>{try{const record=await api(`/requests/${id}`);setSelected(record)}catch(e){notify(e.message||"Unable to open request")}}} onOpenCustomer={name=>{setSearch(name);setPage("Customers");setChatOpen(false)}}}
     {selected && <RequestDrawer request={requests.find(r=>r.id===selected.id)||selected} onClose={()=>setSelected(null)} onUpdate={updateRequest} onNote={addNote} onDelete={deleteRequest}/>}
     {modal && <Modal type={modal.type} item={modal.item} customers={customers} onClose={()=>setModal(null)} onSave={modal.type==='request'?saveRequest:saveCustomer}/>}
     {toast && <div className="toast"><Check size={17}/>{toast}<button onClick={()=>setToast('')}><X size={15}/></button></div>}
@@ -241,27 +241,43 @@ function App() {
 
 
 
-function CrmAssistant({api,onClose}) {
+function CrmAssistant({api,onClose,onOpenRequest,onOpenCustomer}) {
  const [question,setQuestion]=useState('');
- const [messages,setMessages]=useState([{role:'assistant',answer:'Hello! I can help you find information in your Pragati CRM. Ask me about requests, customers, priorities or overdue work.'}]);
+ const [messages,setMessages]=useState([{role:'assistant',answer:'Hello! I can help you find information in your Pragati CRM. Ask me about customers, requests, overdue work or business insights.'}]);
  const [loading,setLoading]=useState(false);
+ const [sessionHistory,setSessionHistory]=useState([]);
  const endRef=useRef(null);
  useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth'})},[messages,loading]);
- const suggestions=['How many requests are pending?','Show overdue requests','List high priority requests','How many customers do we have?'];
+ const suggestions=['Give me a CRM performance summary','Show overdue and high-priority requests','Which customers have the most open work?','What needs attention this week?'];
  async function send(text=question) {
   const q=text.trim(); if(!q||loading)return;
-  setQuestion(''); setMessages(prev=>[...prev,{role:'user',question:q}]); setLoading(true);
-  try { const result=await api('/assistant',{method:'POST',body:JSON.stringify({question:q})}); setMessages(prev=>[...prev,{role:'assistant',answer:result.answer,title:result.title,results:result.results||[]}]); }
-  catch(e){setMessages(prev=>[...prev,{role:'assistant',answer:e.message||'I could not reach the CRM database. Please try again.'}]);}
-  finally{setLoading(false);}
+  setQuestion('');
+  const nextHistory=[...sessionHistory,{role:'user',content:q}].slice(-10);
+  setMessages(prev=>[...prev,{role:'user',question:q}]);
+  setLoading(true);
+  try {
+   const result=await api('/assistant',{method:'POST',body:JSON.stringify({question:q,history:sessionHistory.slice(-10)})});
+   setMessages(prev=>[...prev,{role:'assistant',answer:result.answer,title:result.title,results:result.results||[],insights:result.insights||[],recordsLimited:result.records_limited}]);
+   setSessionHistory([...nextHistory,{role:'assistant',content:result.answer}].slice(-10));
+  } catch(e) {
+   setMessages(prev=>[...prev,{role:'assistant',answer:e.message||'I could not reach the CRM database. Please try again.'}]);
+   setSessionHistory(nextHistory);
+  } finally {setLoading(false);}
+ }
+ function renderCard(r,j) {
+  const isRequest=r.type==='request';
+  return <button className="assistant-result assistant-result-card" key={r.type+'-'+r.id+'-'+j} onClick={()=>isRequest?onOpenRequest?.(r.id):onOpenCustomer?.(r.name)}>
+   <span className="assistant-result-main"><b>{isRequest?'#'+r.id+' · '+r.title:r.name}</b><small>{isRequest?[r.customer,r.status,r.priority+' priority',r.due_date&&(r.is_overdue?'Overdue · ':'Due ')+r.due_date].filter(Boolean).join(' · '):'Customer · View customer requests'}</small></span>
+   <span className="assistant-card-arrow">↗</span>
+  </button>
  }
  return <div className="assistant-dock">
   <section className="assistant-window" role="dialog" aria-label="Pragati Assistant">
-   <header className="assistant-header"><div className="assistant-avatar"><MessageSquare size={19}/></div><div><b>Pragati Assistant</b><small><i/> Connected to your CRM data</small></div><button className="icon-button" onClick={onClose}><X size={18}/></button></header>
-   <div className="assistant-messages">{messages.map((m,i)=><div className={m.role==='user'?'assistant-message user-message':'assistant-message'} key={i}><div className="assistant-bubble">{m.role==='user'?m.question:<><p>{m.answer}</p>{m.title&&m.results?.length>0&&<div className="assistant-results"><b>{m.title}</b>{m.results.slice(0,8).map((r,j)=><div className="assistant-result" key={j}>{r.title||r.name}<small>{[r.customer,r.organisation,r.email,r.status,r.priority&&r.priority+' priority',r.open_requests!==undefined?r.open_requests+' open requests':null,r.due_date&&'Due '+r.due_date].filter(Boolean).join(' · ')}</small></div>)}</div>}</>}</div></div>)}{loading&&<div className="assistant-typing">Checking your CRM records…</div>}<div ref={endRef}/></div>
+   <header className="assistant-header"><div className="assistant-avatar"><MessageSquare size={19}/></div><div><b>Pragati Assistant</b><small><i/> Gemini AI · Connected to CRM</small></div><button className="icon-button" onClick={onClose}><X size={18}/></button></header>
+   <div className="assistant-messages">{messages.map((m,i)=><div className={m.role==='user'?'assistant-message user-message':'assistant-message'} key={i}><div className="assistant-bubble">{m.role==='user'?m.question:<><p>{m.answer}</p>{m.recordsLimited&&<small className="assistant-limit-note">Some detailed records are capped; summary totals remain complete.</small>}{m.title&&m.results?.length>0&&<div className="assistant-results"><b>{m.title}</b>{m.results.slice(0,12).map(renderCard)}</div>}{m.insights?.length>0&&<div className="assistant-insights"><b>Key insights</b>{m.insights.map((item,j)=><div key={j}>{item}</div>)}</div>}</>}</div></div>)}{loading&&<div className="assistant-typing">Analysing your CRM records…</div>}<div ref={endRef}/></div>
    {messages.length===1&&<div className="assistant-suggestions"><span>TRY ASKING</span>{suggestions.map(q=><button key={q} onClick={()=>send(q)}>{q}</button>)}</div>}
-   <form className="assistant-composer" onSubmit={e=>{e.preventDefault();send()}}><input value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask about your customers or requests..." maxLength={300}/><button disabled={!question.trim()||loading}><Send size={17}/></button></form>
-   <div className="assistant-disclaimer">Answers are retrieved from your CRM database. Read-only assistant.</div>
+   <form className="assistant-composer" onSubmit={e=>{e.preventDefault();send()}}><input value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask a question or follow up..." maxLength={300}/><button disabled={!question.trim()||loading}><Send size={17}/></button></form>
+   <div className="assistant-disclaimer">Conversation memory lasts while this chat is open. Read-only assistant.</div>
   </section>
  </div>
 }
