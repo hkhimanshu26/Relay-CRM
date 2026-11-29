@@ -398,25 +398,32 @@ def create_app():
             if not completion_activity:
                 untracked_completed += 1
                 continue
-            duration_hours = max(
+            duration_minutes = max(
                 0.0,
-                (completion_activity.created_at - completed_request.created_at).total_seconds() / 3600
+                (completion_activity.created_at - completed_request.created_at).total_seconds() / 60
             )
             resolution_records.append({
                 "request_id": completed_request.id,
                 "title": completed_request.title,
                 "customer_name": completed_request.customer.name if completed_request.customer else "Unknown",
-                "hours": round(duration_hours, 1),
+                "minutes": round(duration_minutes, 1),
+                "hours": round(duration_minutes / 60, 1),
                 "created_at": completed_request.created_at
             })
 
-        resolution_hours = [record["hours"] for record in resolution_records]
+        resolution_minutes = [record["minutes"] for record in resolution_records]
+        average_minutes = sum(resolution_minutes) / len(resolution_minutes) if resolution_minutes else None
+        fastest_minutes = min(resolution_minutes) if resolution_minutes else None
+        longest_minutes = max(resolution_minutes) if resolution_minutes else None
         resolution_time = {
             "resolved_count": len(resolution_records),
             "untracked_completed": untracked_completed,
-            "average_hours": round(sum(resolution_hours) / len(resolution_hours), 1) if resolution_hours else None,
-            "fastest_hours": round(min(resolution_hours), 1) if resolution_hours else None,
-            "longest_hours": round(max(resolution_hours), 1) if resolution_hours else None,
+            "average_minutes": round(average_minutes, 1) if average_minutes is not None else None,
+            "fastest_minutes": round(fastest_minutes, 1) if fastest_minutes is not None else None,
+            "longest_minutes": round(longest_minutes, 1) if longest_minutes is not None else None,
+            "average_hours": round(average_minutes / 60, 1) if average_minutes is not None else None,
+            "fastest_hours": round(fastest_minutes / 60, 1) if fastest_minutes is not None else None,
+            "longest_hours": round(longest_minutes / 60, 1) if longest_minutes is not None else None,
             "trend": []
         }
 
@@ -439,13 +446,14 @@ def create_app():
                 date(bucket_day.year + (bucket_day.month == 12), 1 if bucket_day.month == 12 else bucket_day.month + 1, 1)
             )
             bucket_values = [
-                record["hours"] for record in resolution_records
+                record["minutes"] for record in resolution_records
                 if bucket_day <= record["created_at"].date() < next_bucket
             ]
             resolution_time["trend"].append({
                 "label": bucket_label,
                 "resolved": len(bucket_values),
-                "average_hours": round(sum(bucket_values) / len(bucket_values), 1) if bucket_values else None
+                "average_minutes": round(sum(bucket_values) / len(bucket_values), 1) if bucket_values else None,
+                "average_hours": round((sum(bucket_values) / len(bucket_values)) / 60, 1) if bucket_values else None
             })
 
         return jsonify({
