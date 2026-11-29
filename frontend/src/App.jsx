@@ -231,7 +231,7 @@ function App() {
     </main>
 
     {!chatOpen && <button className="assistant-launcher" onClick={()=>setChatOpen(true)} aria-label="Open Pragati Assistant"><MessageSquare size={20}/><span>Ask Pragati</span></button>}
-    {chatOpen && <CrmAssistant api={api} onClose={()=>setChatOpen(false)} onOpenRequest={async id=>{try{const record=await api(`/requests/${id}`);setSelected(record);setChatOpen(false)}catch(e){notify(e.message||"Unable to open request")}}} onOpenCustomer={name=>{setSearch(name);setPage("Customers");setChatOpen(false)}}}
+    {chatOpen && <CrmAssistant api={api} onClose={()=>setChatOpen(false)} onOpenRequest={async id=>{try{const record=await api(`/requests/${id}`);setSelected(record);setChatOpen(false)}catch(e){notify(e.message||"Unable to open request")}}} onOpenCustomer={name=>{setSearch(name);setPage("Customers");setChatOpen(false)}} />
     {selected && <RequestDrawer request={requests.find(r=>r.id===selected.id)||selected} onClose={()=>setSelected(null)} onUpdate={updateRequest} onNote={addNote} onDelete={deleteRequest}/>}
     {modal && <Modal type={modal.type} item={modal.item} customers={customers} onClose={()=>setModal(null)} onSave={modal.type==='request'?saveRequest:saveCustomer}/>}
     {toast && <div className="toast"><Check size={17}/>{toast}<button onClick={()=>setToast('')}><X size={15}/></button></div>}
