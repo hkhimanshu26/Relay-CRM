@@ -649,6 +649,22 @@ td>b{font-size:13px}td small{font-size:10px}
 @media(max-width:700px){.profile-trigger-name{display:none}.top-popover{position:fixed;right:12px;top:72px;width:min(320px,calc(100vw - 24px))}}
 
 /* Analytics page */
+.analytics-comparison-section{margin:0 0 18px;padding:19px 21px;border:1px solid var(--border,#dedccf);border-radius:14px;background:var(--panel,#fff)}
+.analytics-comparison-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.analytics-comparison-card{min-width:0;padding:14px;border:1px solid rgba(130,130,110,.18);border-radius:11px;background:rgba(120,130,105,.035);display:flex;flex-direction:column;gap:9px}
+.analytics-comparison-card>span{font-size:10px;font-weight:700;color:var(--muted,#858579)}
+.analytics-comparison-values{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.analytics-comparison-values strong{font-size:23px;letter-spacing:-.5px;color:var(--text,#30362d)}
+.analytics-comparison-values small{font-size:10px;color:var(--muted,#858579)}
+.analytics-comparison-card>b{font-size:10px;font-weight:800}
+.comparison-up{color:#66865D}.comparison-down{color:#B96E59}.comparison-flat{color:#929286}
+.app.dark .analytics-comparison-section{background:#1B1E19;border-color:#414638}
+.app.dark .analytics-comparison-card{background:#20241D;border-color:#3A4033}
+.app.dark .analytics-comparison-card>span,.app.dark .analytics-comparison-values small{color:#A3A69A}
+.app.dark .analytics-comparison-values strong{color:#F1F0E9}
+.app.dark .comparison-up{color:#A5C18D}.app.dark .comparison-down{color:#E3A18C}.app.dark .comparison-flat{color:#A3A69A}
+@media(max-width:900px){.analytics-comparison-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.analytics-comparison-section{padding:15px}.analytics-comparison-grid{gap:8px}.analytics-comparison-card{padding:11px}.analytics-comparison-values strong{font-size:20px}}
 .analytics-page{padding-bottom:42px}.analytics-heading{align-items:flex-start;gap:20px;flex-wrap:wrap}.analytics-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .analytics-period{height:40px;padding:0 34px 0 12px;border:1px solid var(--border,#dedccf);border-radius:10px;background:var(--panel,#fff);color:inherit;font:inherit;font-size:12px}
 .analytics-meta{display:flex;justify-content:space-between;gap:12px;margin:-4px 0 15px;color:var(--muted,#858579);font-size:11px}.analytics-meta b{color:var(--text,#30362d)}
