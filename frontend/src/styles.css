@@ -747,3 +747,20 @@ td>b{font-size:13px}td small{font-size:10px}
 .app.dark .assistant-result-card:hover{background:rgba(220,220,190,.08)}
 .app.dark .assistant-insights{border-color:#45493B}
 .app.dark .assistant-limit-note{color:#D5B58B}
+
+
+/* Ensure CRM assistant result cards are visibly and reliably clickable */
+.assistant-dock .assistant-window .assistant-result-card{
+  display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 8px;margin:0;border:0;border-top:1px solid #e2e5dc;border-radius:0;
+  background:transparent;color:inherit;text-align:left;cursor:pointer;pointer-events:auto;
+  position:relative;z-index:1;appearance:none;-webkit-appearance:none;
+}
+.assistant-dock .assistant-window .assistant-result-card:hover,
+.assistant-dock .assistant-window .assistant-result-card:focus-visible{
+  background:rgba(125,145,105,.12);border-radius:8px;outline:2px solid rgba(75,105,70,.35);outline-offset:-2px;
+}
+.assistant-result-card .assistant-card-arrow{flex:0 0 auto;font-size:15px;color:#66805f}
+.app.dark .assistant-dock .assistant-window .assistant-result-card{border-top-color:#3A3E32;color:#EEECE2}
+.app.dark .assistant-dock .assistant-window .assistant-result-card:hover,
+.app.dark .assistant-dock .assistant-window .assistant-result-card:focus-visible{background:rgba(180,155,105,.13);outline-color:rgba(180,155,105,.45)}
