@@ -729,3 +729,21 @@ td>b{font-size:13px}td small{font-size:10px}
 .app.dark .analytics-resolution-note{background:rgba(197,139,80,.12);color:#C7BDAA}
 @media(max-width:900px){.analytics-resolution-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.analytics-resolution-section{padding:15px}.analytics-resolution-metrics{grid-template-columns:1fr}.analytics-resolution-card{padding:12px}.analytics-resolution-card strong{font-size:21px}}
+
+
+/* Pragati AI assistant: clickable CRM cards, insights and conversation context */
+.assistant-result-card{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:inherit;cursor:pointer;font:inherit}
+.assistant-result-card:hover{background:rgba(125,145,105,.10);border-radius:9px;padding-left:8px;padding-right:8px}
+.assistant-result-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.assistant-result-main>b{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.assistant-result-main>small{font-size:10px;line-height:1.45;color:#77796F;font-weight:450}
+.assistant-card-arrow{font-size:15px;color:#8B9B7D;flex:none}
+.assistant-insights{margin-top:12px;padding-top:10px;border-top:1px solid #dce1d5;display:flex;flex-direction:column;gap:7px}
+.assistant-insights>b{font-size:11px}
+.assistant-insights>div{font-size:10px;line-height:1.5;padding-left:10px;position:relative}
+.assistant-insights>div:before{content:"";position:absolute;left:0;top:6px;width:4px;height:4px;border-radius:50%;background:#9AAB82}
+.assistant-limit-note{display:block;margin-top:7px;font-size:9px;line-height:1.4;color:#9A805F}
+.app.dark .assistant-result-main>small{color:#C0C1B5}
+.app.dark .assistant-result-card:hover{background:rgba(220,220,190,.08)}
+.app.dark .assistant-insights{border-color:#45493B}
+.app.dark .assistant-limit-note{color:#D5B58B}
