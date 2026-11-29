@@ -384,6 +384,70 @@ def create_app():
                 "completion_rate_change": round(completion_rate - previous_rate, 1)
             }
 
+        # Resolution durations use recorded status-history timestamps only.
+        # Completed records without a matching activity timestamp are excluded, never estimated.
+        completed_requests = request_query.filter(ServiceRequest.status == "Completed").all()
+        resolution_records = []
+        untracked_completed = 0
+        for completed_request in completed_requests:
+            completion_activity = Activity.query.filter(
+                Activity.request_id == completed_request.id,
+                Activity.kind == "status",
+                Activity.message.like("%to Completed.")
+            ).order_by(Activity.created_at.desc()).first()
+            if not completion_activity:
+                untracked_completed += 1
+                continue
+            duration_hours = max(
+                0.0,
+                (completion_activity.created_at - completed_request.created_at).total_seconds() / 3600
+            )
+            resolution_records.append({
+                "request_id": completed_request.id,
+                "title": completed_request.title,
+                "customer_name": completed_request.customer.name if completed_request.customer else "Unknown",
+                "hours": round(duration_hours, 1),
+                "created_at": completed_request.created_at
+            })
+
+        resolution_hours = [record["hours"] for record in resolution_records]
+        resolution_time = {
+            "resolved_count": len(resolution_records),
+            "untracked_completed": untracked_completed,
+            "average_hours": round(sum(resolution_hours) / len(resolution_hours), 1) if resolution_hours else None,
+            "fastest_hours": round(min(resolution_hours), 1) if resolution_hours else None,
+            "longest_hours": round(max(resolution_hours), 1) if resolution_hours else None,
+            "trend": []
+        }
+
+        # Group average resolution time by request creation date, matching the report period.
+        if period in ("7d", "30d", "90d"):
+            resolution_buckets = [(today - timedelta(days=offset), (today - timedelta(days=offset)).strftime("%d %b"))
+                                 for offset in range((7 if period == "7d" else 30 if period == "30d" else 90) - 1, -1, -1)]
+        else:
+            month_start = today.replace(day=1)
+            resolution_buckets = []
+            for offset in range(11, -1, -1):
+                year, month = month_start.year, month_start.month - offset
+                while month <= 0:
+                    month += 12
+                    year -= 1
+                bucket_day = date(year, month, 1)
+                resolution_buckets.append((bucket_day, bucket_day.strftime("%b %y")))
+        for bucket_day, bucket_label in resolution_buckets:
+            next_bucket = (bucket_day + timedelta(days=1)) if period in ("7d", "30d", "90d") else (
+                date(bucket_day.year + (bucket_day.month == 12), 1 if bucket_day.month == 12 else bucket_day.month + 1, 1)
+            )
+            bucket_values = [
+                record["hours"] for record in resolution_records
+                if bucket_day <= record["created_at"].date() < next_bucket
+            ]
+            resolution_time["trend"].append({
+                "label": bucket_label,
+                "resolved": len(bucket_values),
+                "average_hours": round(sum(bucket_values) / len(bucket_values), 1) if bucket_values else None
+            })
+
         return jsonify({
             "period": period,
             "start_date": start_day.isoformat() if start_day else None,
@@ -398,7 +462,8 @@ def create_app():
             "priorities": priority_counts,
             "trend": trend,
             "top_customers": [{"name": name, "requests": count} for name, count in top_customers],
-            "comparison": comparison
+            "comparison": comparison,
+            "resolution_time": resolution_time
         })
 
 
