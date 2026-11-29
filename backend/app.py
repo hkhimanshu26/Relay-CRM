@@ -652,6 +652,8 @@ def create_app():
                 ai_result = json.loads(raw_answer)
             except (TypeError, ValueError):
                 ai_result = {"answer": raw_answer, "request_ids": [], "customer_ids": [], "insights": []}
+            if not isinstance(ai_result, dict):
+                ai_result = {"answer": raw_answer, "request_ids": [], "customer_ids": [], "insights": []}
 
             answer = str(ai_result.get("answer") or "").strip()
             if not answer:
@@ -660,7 +662,10 @@ def create_app():
             request_by_id = {r["request_id"]: r for r in request_records}
             customer_by_id = {c["customer_id"]: c for c in customer_context}
             result_cards = []
-            for request_id in ai_result.get("request_ids", [])[:10]:
+            requested_ids = ai_result.get("request_ids", [])
+            if not isinstance(requested_ids, list):
+                requested_ids = []
+            for request_id in requested_ids[:10]:
                 try:
                     record = request_by_id.get(int(request_id))
                 except (TypeError, ValueError):
@@ -676,7 +681,10 @@ def create_app():
                         "due_date": record["due_date"],
                         "is_overdue": record["is_overdue"]
                     })
-            for customer_id in ai_result.get("customer_ids", [])[:8]:
+            requested_customer_ids = ai_result.get("customer_ids", [])
+            if not isinstance(requested_customer_ids, list):
+                requested_customer_ids = []
+            for customer_id in requested_customer_ids[:8]:
                 try:
                     record = customer_by_id.get(int(customer_id))
                 except (TypeError, ValueError):
