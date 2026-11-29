@@ -558,6 +558,21 @@ def create_app():
                 key=lambda item: item["open_requests"], reverse=True
             )[:5]
 
+            weekly_trend = []
+            for week_offset in range(3, -1, -1):
+                week_end = today - timedelta(days=today.weekday() + 7 * week_offset)
+                week_start = week_end - timedelta(days=6)
+                week_start_at = datetime.combine(week_start, datetime.min.time())
+                week_end_at = datetime.combine(week_end + timedelta(days=1), datetime.min.time())
+                weekly_trend.append({
+                    "week_start": week_start.isoformat(),
+                    "week_end": week_end.isoformat(),
+                    "requests_created": ServiceRequest.query.filter(
+                        ServiceRequest.created_at >= week_start_at,
+                        ServiceRequest.created_at < week_end_at
+                    ).count()
+                })
+
             crm_context = {
                 "as_of_date": today.isoformat(),
                 "summary": {
@@ -572,6 +587,7 @@ def create_app():
                 },
                 "customers": customer_context,
                 "requests": request_records,
+                "workload_trend_last_4_weeks": weekly_trend,
                 "insights": {
                     "overdue_requests": overdue_records[:10],
                     "high_priority_open_requests": high_priority_records[:10],
