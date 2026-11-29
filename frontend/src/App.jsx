@@ -134,6 +134,31 @@ function App() {
   }
   function exportCsv() { window.open(`${API}/export/requests.csv`, '_blank'); notify('CSV export started') }
 
+  function exportCustomersCsv() {
+    const headers=['Customer ID','Customer Name','Email','Phone','Organisation','Created At','Total Requests','Pending Requests','In Progress Requests','Completed Requests']
+    const rows=customers.map(customer=>{
+      const linked=requests.filter(item=>item.customer_id===customer.id)
+      return [customer.id,customer.name,customer.email,customer.phone,customer.organisation,customer.created_at,linked.length,linked.filter(item=>item.status==='Pending').length,linked.filter(item=>item.status==='In Progress').length,linked.filter(item=>item.status==='Completed').length]
+    })
+    downloadCsvFile('pragati-customers.csv',headers,rows)
+    notify('Customer CSV exported')
+  }
+  function exportDashboardCsv() {
+    const headers=['Record Type','Customer ID','Customer Name','Email','Phone','Organisation','Customer Created At','Request ID','Request Title','Description','Status','Priority','Due Date','Overdue','Request Created At']
+    const rows=[]
+    const customersWithRequests=new Set()
+    requests.forEach(item=>{
+      const customer=customers.find(person=>person.id===item.customer_id)
+      if(customer)customersWithRequests.add(customer.id)
+      rows.push(['Service Request',customer?.id??item.customer_id,customer?.name??item.customer_name,customer?.email??'',customer?.phone??'',customer?.organisation??'',customer?.created_at??'',item.id,item.title,item.description,item.status,item.priority,item.due_date,item.is_overdue?'Yes':'No',item.created_at])
+    })
+    customers.filter(customer=>!customersWithRequests.has(customer.id)).forEach(customer=>{
+      rows.push(['Customer',customer.id,customer.name,customer.email,customer.phone,customer.organisation,customer.created_at,'','','','','','','',''])
+    })
+    downloadCsvFile('pragati-complete-crm-report.csv',headers,rows)
+    notify('Complete CRM report exported')
+  }
+
   return <div className={dark?'app dark':'app'}>
     <aside className="sidebar">
       <div className="brand"><div className="brand-symbol"><svg viewBox="0 0 64 64" role="img" aria-label="Pragati lotus logo"><g fill="none" stroke="#F4A62A" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M32 48C19 39 17 25 32 9c15 16 13 30 0 39Z"/><path d="M29 47C14 43 7 33 8 22c13 1 22 9 24 25"/><path d="M35 47c15-4 22-14 21-25-13 1-22 9-24 25"/><path d="M20 49c7 5 17 5 24 0"/></g><path d="M32 50v7" stroke="#F4A62A" strokeWidth="3" strokeLinecap="round"/></svg></div><span>Pragati</span><small>Customer &amp; Service Management</small></div>
@@ -196,10 +221,10 @@ function App() {
         </div>
       </header>
 
-      {page==='Dashboard' && <Dashboard dashboard={dashboard} requests={requests} customers={customers} setPage={setPage} setSelected={setSelected} />}
+      {page==='Dashboard' && <Dashboard dashboard={dashboard} requests={requests} customers={customers} setPage={setPage} setSelected={setSelected} onExportReport={exportDashboardCsv} />}
       {page==='Board' && <Board requests={filteredRequests} onDrop={updateRequest} setSelected={setSelected} onNew={()=>setModal({type:'request'})}/>}
       {page==='Requests' && <RequestsPage requests={filteredRequests} setSelected={setSelected} onNew={()=>setModal({type:'request'})} onExport={exportCsv} onDelete={deleteRequest} />}
-      {page==='Customers' && <CustomersPage customers={filteredCustomers} onNew={()=>setModal({type:'customer'})} onEdit={c=>setModal({type:'customer', item:c})} onDelete={deleteCustomer}/>}
+      {page==='Customers' && <CustomersPage customers={filteredCustomers} onNew={()=>setModal({type:'customer'})} onEdit={c=>setModal({type:'customer', item:c})} onDelete={deleteCustomer} onExport={exportCustomersCsv}/>}
       {page==='Analytics' && <AnalyticsPage api={api} notify={notify}/>}
       {page==='Settings' && <SettingsPage dark={dark} setDark={setDark} workspaceDraft={workspaceDraft} setWorkspaceDraft={setWorkspaceDraft} profileDraft={profileDraft} setProfileDraft={setProfileDraft} onSave={()=>{const w=workspaceDraft.trim()||'Pragati';const p=profileDraft.trim()||'Workspace Admin';setWorkspaceName(w);setProfileName(p);setWorkspaceDraft(w);setProfileDraft(p);localStorage.setItem('pragati-workspace',w);localStorage.setItem('pragati-profile',p);notify('Settings saved successfully')}} onReset={()=>{setWorkspaceDraft('Pragati');setProfileDraft('Himanshu Kumar');setDark(false);setWorkspaceName('Pragati');setProfileName('Himanshu Kumar');localStorage.removeItem('pragati-workspace');localStorage.removeItem('pragati-profile');localStorage.setItem('pragati-theme','light');notify('Settings reset')}}/>}
       <footer className="footer"><span>© 2026 Pragati</span><span>Made for teams that move work forward</span></footer>
@@ -330,11 +355,11 @@ function AnalyticsPage({api,notify}) {
   </div>
 }
 
-function Dashboard({dashboard:d, requests, customers, setPage, setSelected}) {
+function Dashboard({dashboard:d, requests, customers, setPage, setSelected, onExportReport}) {
   const total=d?.total_requests||0, max=Math.max(...(d?.trend||[]).map(x=>x.count),1)
   const activityText = a => a.message
   return <div className="content">
-    <div className="welcome-row"><div><div className="eyebrow">SATURDAY, YOUR WORKSPACE</div><h1>Hi, Himanshu</h1><p>Here’s what’s happening across your workspace today.</p></div><button className="primary-button" onClick={()=>setPage('Requests')}><Plus size={17}/> New request</button></div>
+    <div className="welcome-row"><div><div className="eyebrow">SATURDAY, YOUR WORKSPACE</div><h1>Hi, Himanshu</h1><p>Here’s what’s happening across your workspace today.</p></div><div className="analytics-actions"><button className="secondary-button" onClick={onExportReport}><Download size={15}/>Export CRM report</button><button className="primary-button" onClick={()=>setPage('Requests')}><Plus size={17}/> New request</button></div></div>
     <div className="status-banner"><div className="status-banner-icon"><Activity size={19}/></div><div><b>{d?.pending||0} requests need your attention</b><p>You have {d?.in_progress||0} in progress and {d?.completed||0} completed. Keep the momentum going.</p></div><button onClick={()=>setPage('Board')}>View board <ArrowUpRight size={15}/></button></div>
     <div className="metric-grid">
       <Metric label="Total requests" value={total} note="Across all customers" icon={<ListTodo/>} tone="violet"/>
@@ -380,8 +405,8 @@ function RequestsPage({requests,setSelected,onNew,onExport,onDelete}) {
     <section className="panel table-panel"><div className="table-meta"><b>All requests <span>{requests.length}</span></b><span>Sorted by most recent</span></div><div className="table-scroll"><table><thead><tr><th>REQUEST</th><th>CUSTOMER</th><th>PRIORITY</th><th>STATUS</th><th>DUE DATE</th><th/></tr></thead><tbody>{requests.map(r=><tr key={r.id} onClick={()=>setSelected(r)}><td><b>{r.title}</b><small>REQ-{String(r.id).padStart(4,'0')}</small></td><td><div className="table-person"><div className="avatar avatar-tiny">{initials(r.customer_name)}</div>{r.customer_name}</div></td><td><span className={`priority ${r.priority.toLowerCase()}`}>{r.priority}</span></td><td><StatusPill status={r.status}/></td><td><span className={r.is_overdue?'overdue-text':''}>{dateLabel(r.due_date)} {r.is_overdue?'· Overdue':''}</span></td><td><button className="row-action" onClick={e=>{e.stopPropagation();onDelete(r.id)}}><Trash2 size={15}/></button></td></tr>)}</tbody></table>{!requests.length&&<div className="empty-state">No requests found. Create your first request.</div>}</div></section>
   </div>
 }
-function CustomersPage({customers,onNew,onEdit,onDelete}) {
-  return <div className="content"><div className="page-heading"><div><div className="eyebrow">RELATIONSHIPS</div><h1>Customers</h1><p>All your customer relationships, in one place.</p></div><button className="primary-button" onClick={onNew}><Plus size={17}/> Add customer</button></div>
+function CustomersPage({customers,onNew,onEdit,onDelete,onExport}) {
+  return <div className="content"><div className="page-heading"><div><div className="eyebrow">RELATIONSHIPS</div><h1>Customers</h1><p>All your customer relationships, in one place.</p></div><div className="analytics-actions"><button className="secondary-button" onClick={onExport}><Download size={15}/>Export customers</button><button className="primary-button" onClick={onNew}><Plus size={17}/> Add customer</button></div></div>
     <section className="panel table-panel"><div className="table-meta"><b>All customers <span>{customers.length}</span></b><span>Customer directory</span></div><div className="table-scroll"><table><thead><tr><th>CUSTOMER</th><th>ORGANISATION</th><th>PHONE</th><th>EMAIL</th><th/></tr></thead><tbody>{customers.map(c=><tr key={c.id}><td><div className="table-person"><div className="avatar">{initials(c.name)}</div><b>{c.name}</b></div></td><td>{c.organisation||'—'}</td><td>{c.phone||'—'}</td><td>{c.email}</td><td><div className="inline-actions"><button className="row-action" onClick={()=>onEdit(c)}><Pencil size={15}/></button><button className="row-action" onClick={()=>onDelete(c.id)}><Trash2 size={15}/></button></div></td></tr>)}</tbody></table>{!customers.length&&<div className="empty-state">No customers found.</div>}</div></section>
   </div>
 }
