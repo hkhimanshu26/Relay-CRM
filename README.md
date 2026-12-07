@@ -1,8 +1,8 @@
-# Pragati CRM — Customer & Service Management Dashboard
+# Intenext CRM — Customer & Service Management Dashboard
 
 A full-stack Customer Relationship Management (CRM) and Service Management application built to manage customer information, service requests, operational workload, and performance insights in one workspace.
 
-> **Live demo:** [Open Pragati CRM](https://relay-crm-fgws.onrender.com/)  
+> **Live demo:** [Open Intenext CRM CRM](https://relay-crm-fgws.onrender.com/)  
 > **Source code:** [GitHub repository](https://github.com/hkhimanshu26/Relay-CRM)
 
 ---
@@ -14,7 +14,7 @@ A full-stack Customer Relationship Management (CRM) and Service Management appli
 - [Technology stack](#technology-stack)
 - [Features and how to use them](#features-and-how-to-use-them)
 - [Analytics explained](#analytics-explained)
-- [Pragati AI Assistant](#pragati-ai-assistant)
+- [Intenext CRM AI Assistant](#intenext-crm-ai-assistant)
 - [CSV exports](#csv-exports)
 - [Database and data model](#database-and-data-model)
 - [API reference](#api-reference)
@@ -29,13 +29,13 @@ A full-stack Customer Relationship Management (CRM) and Service Management appli
 
 ## Project overview
 
-Pragati provides a single workspace for maintaining customer records and tracking service requests from creation through completion. The dashboard gives a quick operational overview, while the Kanban board, activity history, analytics reports, CSV exports, and Gemini-powered assistant help users understand and manage their work.
+Intenext CRM provides a single workspace for maintaining customer records and tracking service requests from creation through completion. The dashboard gives a quick operational overview, while the Kanban board, activity history, analytics reports, CSV exports, and Gemini-powered assistant help users understand and manage their work.
 
 The application is deployed as a **single Render Web Service**: the Flask backend serves the built React frontend and the JSON API from the same domain. A Render PostgreSQL database provides persistent storage.
 
 ### Assignment coverage
 
-| Assignment requirement | Pragati implementation |
+| Assignment requirement | Intenext CRM implementation |
 |---|---|
 | Add, view, edit and delete customers | Customers page and customer API |
 | Store customer name and contact details | Name, email, phone and organisation |
@@ -56,7 +56,7 @@ The application is deployed as a **single Render Web Service**: the Flask backen
 
 | Resource | Link | Purpose |
 |---|---|---|
-| Live application | [https://relay-crm-fgws.onrender.com/](https://relay-crm-fgws.onrender.com/) | Open the Pragati CRM interface |
+| Live application | [https://relay-crm-fgws.onrender.com/](https://relay-crm-fgws.onrender.com/) | Open the Intenext CRM CRM interface |
 | GitHub repository | [hkhimanshu26/Relay-CRM](https://github.com/hkhimanshu26/Relay-CRM) | Source code, commits and project files |
 | Backend health check | [Open API health](https://relay-crm-fgws.onrender.com/api/health) | Check whether the Flask API is responding |
 
@@ -228,9 +228,9 @@ Overdue information is reflected in request records, dashboard counts, analytics
 
 The Analytics page provides a deeper view of service performance. See [Analytics explained](#analytics-explained) for the metrics and reporting periods.
 
-### 8. Pragati AI Assistant
+### 8. Intenext CRM AI Assistant
 
-The floating **Ask Pragati** assistant uses Google's Gemini API to answer questions about CRM records and provide operational insights. See [Pragati AI Assistant](#pragati-ai-assistant).
+The floating **Ask Intenext CRM** assistant uses Google's Gemini API to answer questions about CRM records and provide operational insights. See [Intenext CRM AI Assistant](#intenext-crm-ai-assistant).
 
 ### 9. CSV reports and exports
 
@@ -312,9 +312,9 @@ Use **Export report** on the Analytics page to download a horizontal, spreadshee
 
 ---
 
-## Pragati AI Assistant
+## Intenext CRM AI Assistant
 
-The assistant is available through the floating **Ask Pragati** control and the Help Center area.
+The assistant is available through the floating **Ask Intenext CRM** control and the Help Center area.
 
 ### What it can do
 
@@ -356,14 +356,14 @@ The assistant is designed as a **read-only** helper. It does not create, edit or
 
 ## CSV exports
 
-Pragati includes four report types:
+Intenext CRM includes four report types:
 
 | Export | File name | Contents |
 |---|---|---|
 | Service requests | `relay-requests.csv` | Request ID, title, customer, status, priority, due date, overdue flag and creation date |
-| Customers | `pragati-customers.csv` | Customer ID, name, email, phone, organisation, creation date and request counts by status |
-| Complete CRM report | `pragati-complete-crm-report.csv` | Combined customer and request details, including customers without requests |
-| Analytics | `pragati-analytics-<period>.csv` | Summary, trend, top customers, comparison and resolution information for the selected period |
+| Customers | `intenext-crm-customers.csv` | Customer ID, name, email, phone, organisation, creation date and request counts by status |
+| Complete CRM report | `intenext-crm-complete-crm-report.csv` | Combined customer and request details, including customers without requests |
+| Analytics | `intenext-crm-analytics-<period>.csv` | Summary, trend, top customers, comparison and resolution information for the selected period |
 
 The customer, complete CRM and analytics reports are assembled in the frontend from the data already loaded by the application. The service-request CSV is generated by the backend endpoint.
 
@@ -776,7 +776,7 @@ A free Render web service may spin down after inactivity. Wait for it to wake up
 
 ## Project status
 
-Pragati is a working full-stack CRM demonstration with customer and service-request management, dashboard reporting, Kanban workflow, activity history, analytics, CSV exports, preferences and a Gemini-powered read-only assistant.
+Intenext CRM is a working full-stack CRM demonstration with customer and service-request management, dashboard reporting, Kanban workflow, activity history, analytics, CSV exports, preferences and a Gemini-powered read-only assistant.
 
 **Live demo:** [https://relay-crm-fgws.onrender.com/](https://relay-crm-fgws.onrender.com/)  
 **GitHub:** [https://github.com/hkhimanshu26/Relay-CRM](https://github.com/hkhimanshu26/Relay-CRM)
