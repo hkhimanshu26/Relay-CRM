@@ -764,3 +764,54 @@ td>b{font-size:13px}td small{font-size:10px}
 .app.dark .assistant-dock .assistant-window .assistant-result-card{border-top-color:#3A3E32;color:#EEECE2}
 .app.dark .assistant-dock .assistant-window .assistant-result-card:hover,
 .app.dark .assistant-dock .assistant-window .assistant-result-card:focus-visible{background:rgba(180,155,105,.13);outline-color:rgba(180,155,105,.45)}
+
+
+/* Intenext CRM brand refresh — purple identity, consistent in both themes */
+:root{font-family:'DM Sans',sans-serif;color-scheme:light}
+.app{--bg:#F7F6FA;--surface:#FFFFFF;--text:#292536;--muted:#827D91;--line:#E9E5F0;--soft:#F3F0F8;--purple:#51418A;--shadow:0 8px 28px rgba(48,38,91,.07);background:var(--bg);color:var(--text)}
+.app.dark{--bg:#14121D;--surface:#1E1A2A;--text:#F5F2FA;--muted:#AAA3B9;--line:#393248;--soft:#292338;--purple:#9B8AD4;--shadow:0 8px 28px rgba(0,0,0,.25)}
+.sidebar{background:linear-gradient(180deg,#30265B 0%,#251D49 100%);color:#fff}
+.brand{min-height:58px;padding:8px 10px;background:#fff;border-radius:12px;display:flex;align-items:center;gap:10px;letter-spacing:0}
+.brand-logo{display:block;width:67px;height:54px;object-fit:contain;flex:none}
+.brand-name{font:800 16px Manrope,sans-serif;letter-spacing:-.35px;color:#30265B;white-space:nowrap}
+.workspace{border-color:rgba(255,255,255,.17);background:rgba(255,255,255,.055)}
+.workspace-icon{background:#E9E3F7;color:#30265B}
+.nav-item:hover,.nav-item.active{background:rgba(255,255,255,.14);color:#fff}
+.nav-item.active{box-shadow:inset 3px 0 #C6B8F0}
+.nav-count{background:rgba(255,255,255,.16);color:#fff}
+.help-card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+.help-icon{color:#D2C7F4}
+.help-card button{color:#D2C7F4}
+.sidebar-quick-create,.sidebar-insights,.sidebar-service-health{border-color:rgba(255,255,255,.14)}
+.sidebar-live-dot{background:#A9D6B0}
+.primary-button{background:#51418A;box-shadow:0 4px 10px rgba(81,65,138,.22)}
+.primary-button:hover{background:#40336F}
+.welcome-row h1 span{color:#6C58A8}
+.status-banner{border-color:#E3DCF2;background:linear-gradient(90deg,#F0ECF8,#FAF9FC);color:#30265B}
+.status-banner-icon{background:#E5DDF3;color:#51418A}
+.status-banner button,.text-button{color:#51418A}
+.metric-icon.violet{background:#EEE9F7;color:#51418A}
+.metric-icon.blue{background:#EFECF7;color:#66558F}
+.avatar,.avatar-purple{background:#E9E3F7;color:#51418A}
+.assistant-launcher{background:linear-gradient(135deg,#51418A,#30265B);border-color:#6D5BA5;box-shadow:0 12px 32px rgba(48,38,91,.25)}
+.assistant-launcher:hover{box-shadow:0 16px 36px rgba(48,38,91,.32)}
+.assistant-header,.assistant-composer button{background:#51418A}
+.assistant-avatar{background:#EEE9F7;color:#51418A}
+.app.dark .assistant-launcher{background:linear-gradient(135deg,#6D5BA5,#40336F);border-color:#8E7CC8}
+.app.dark .assistant-window,.app.dark .assistant-dock .assistant-window{background:#1E1A2A;border-color:#393248}
+.app.dark .assistant-header{background:#30265B}
+.app.dark .assistant-composer button{background:#6D5BA5}
+.app.dark .status-banner{background:#292338;border-color:#393248;color:#F5F2FA}
+.app.dark .status-banner-icon{background:#39304F;color:#C6B8F0}
+.app.dark .status-banner p{color:#BDB5CE}
+.app.dark .primary-button{background:#6D5BA5;color:#fff}
+.app.dark .primary-button:hover{background:#806FC0}
+.app.dark .metric-icon.violet,.app.dark .metric-icon.blue{background:#39304F;color:#C6B8F0}
+.app.dark .avatar,.app.dark .avatar-purple{background:#39304F;color:#D7CCF5}
+.app.dark .top-popover{background:#1E1A2A;border-color:#393248;color:#F5F2FA}
+.app.dark .profile-trigger:hover{background:#292338;border-color:#393248}
+.app.dark .analytics-total{background:#302A40;color:#D6D0E2}
+.app.dark .analytics-donut:before{background:#1E1A2A}
+.app.dark .analytics-comparison-section,.app.dark .analytics-resolution-section{background:#1E1A2A;border-color:#393248}
+.app.dark .analytics-comparison-card,.app.dark .analytics-resolution-card,.app.dark .analytics-resolution-trend{background:#292338;border-color:#393248}
+@media(max-width:700px){.brand{min-height:50px}.brand-logo{width:55px;height:45px}.brand-name{font-size:14px}}
