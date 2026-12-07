@@ -30,20 +30,20 @@ function App() {
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState(null)
   const [toast, setToast] = useState('')
-  const [dark, setDark] = useState(() => localStorage.getItem('pragati-theme') === 'dark')
-  const [workspaceName, setWorkspaceName] = useState(() => localStorage.getItem('pragati-workspace') || 'Pragati')
-  const [workspaceDraft, setWorkspaceDraft] = useState(() => localStorage.getItem('pragati-workspace') || 'Pragati')
-  const [profileName, setProfileName] = useState(() => localStorage.getItem('pragati-profile') || 'Himanshu Kumar')
-  const [profileDraft, setProfileDraft] = useState(() => localStorage.getItem('pragati-profile') || 'Himanshu Kumar')
+  const [dark, setDark] = useState(() => localStorage.getItem('intenext-crm-theme') === 'dark')
+  const [workspaceName, setWorkspaceName] = useState(() => localStorage.getItem('intenext-crm-workspace') || 'Intenext CRM')
+  const [workspaceDraft, setWorkspaceDraft] = useState(() => localStorage.getItem('intenext-crm-workspace') || 'Intenext CRM')
+  const [profileName, setProfileName] = useState(() => localStorage.getItem('intenext-crm-profile') || 'Himanshu Kumar')
+  const [profileDraft, setProfileDraft] = useState(() => localStorage.getItem('intenext-crm-profile') || 'Himanshu Kumar')
   const [modal, setModal] = useState(null)
   const [chatOpen, setChatOpen] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [notificationOpen, setNotificationOpen] = useState(false)
-  const [readAlerts, setReadAlerts] = useState(() => { try { return JSON.parse(localStorage.getItem('pragati-read-alerts') || '[]') } catch { return [] } })
+  const [readAlerts, setReadAlerts] = useState(() => { try { return JSON.parse(localStorage.getItem('intenext-crm-read-alerts') || '[]') } catch { return [] } })
   const [busy, setBusy] = useState(false)
   const searchRef = useRef(null)
 
-  useEffect(() => { localStorage.setItem('pragati-theme', dark ? 'dark' : 'light') }, [dark])
+  useEffect(() => { localStorage.setItem('intenext-crm-theme', dark ? 'dark' : 'light') }, [dark])
   const notify = msg => { setToast(msg); window.clearTimeout(notify.timer); notify.timer = window.setTimeout(() => setToast(''), 3000) }
   const api = useCallback(async (path, options={}) => {
     const res = await fetch(`${API}${path}`, { ...options, cache:'no-store', headers:{'Content-Type':'application/json', ...(options.headers||{})} })
@@ -140,7 +140,7 @@ function App() {
       const linked=requests.filter(item=>item.customer_id===customer.id)
       return [customer.id,customer.name,customer.email,customer.phone,customer.organisation,customer.created_at,linked.length,linked.filter(item=>item.status==='Pending').length,linked.filter(item=>item.status==='In Progress').length,linked.filter(item=>item.status==='Completed').length]
     })
-    downloadCsvFile('pragati-customers.csv',headers,rows)
+    downloadCsvFile('intenext-crm-customers.csv',headers,rows)
     notify('Customer CSV exported')
   }
   function exportDashboardCsv() {
@@ -155,14 +155,14 @@ function App() {
     customers.filter(customer=>!customersWithRequests.has(customer.id)).forEach(customer=>{
       rows.push(['Customer',customer.id,customer.name,customer.email,customer.phone,customer.organisation,customer.created_at,'','','','','','','',''])
     })
-    downloadCsvFile('pragati-complete-crm-report.csv',headers,rows)
+    downloadCsvFile('intenext-crm-complete-crm-report.csv',headers,rows)
     notify('Complete CRM report exported')
   }
 
   return <div className={dark?'app dark':'app'}>
     <aside className="sidebar">
-      <div className="brand"><div className="brand-symbol"><svg viewBox="0 0 64 64" role="img" aria-label="Pragati lotus logo"><g fill="none" stroke="#F4A62A" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M32 48C19 39 17 25 32 9c15 16 13 30 0 39Z"/><path d="M29 47C14 43 7 33 8 22c13 1 22 9 24 25"/><path d="M35 47c15-4 22-14 21-25-13 1-22 9-24 25"/><path d="M20 49c7 5 17 5 24 0"/></g><path d="M32 50v7" stroke="#F4A62A" strokeWidth="3" strokeLinecap="round"/></svg></div><span>Pragati</span><small>Customer &amp; Service Management</small></div>
-      <div className="workspace"><div className="workspace-icon">P</div><div><b>{workspaceName}</b><small>Workspace</small></div><ChevronDown size={17}/></div>
+      <div className="brand"><img className="brand-logo" src="/intenext-logo.webp" alt="Intenext logo" /><span className="brand-name">Intenext CRM</span></div>
+      <div className="workspace"><div className="workspace-icon">I</div><div><b>{workspaceName}</b><small>Workspace</small></div><ChevronDown size={17}/></div>
       <div className="nav-label">MAIN MENU</div>
       <nav>
         <button className={page==='Dashboard'?'nav-item active':'nav-item'} onClick={()=>setPage('Dashboard')}><LayoutDashboard size={18}/>Dashboard</button>
@@ -189,7 +189,7 @@ function App() {
       </div>
       <div className="sidebar-bottom">
         <div className="sidebar-motto"><p>Made for teams<br/>that move work forward</p></div>
-        <div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Visit our help center for tips and guides.</p><button onClick={()=>setChatOpen(true)}>Ask Pragati Assistant <ArrowUpRight size={13}/></button></div>
+        <div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Visit our help center for tips and guides.</p><button onClick={()=>setChatOpen(true)}>Ask Intenext Assistant <ArrowUpRight size={13}/></button></div>
         <button className={page==='Settings'?'nav-item active':'nav-item'} onClick={()=>setPage('Settings')}><Settings size={18}/>Settings</button>
         <button className="profile sidebar-profile-button" onClick={()=>{setPage('Settings');setProfileMenuOpen(false)}}><div className="avatar avatar-purple">{initials(profileName)}</div><div><b>{profileName}</b><small>Workspace admin · Profile</small></div><MoreHorizontal size={18}/></button>
       </div>
@@ -204,7 +204,7 @@ function App() {
           <div className="top-popover-wrap">
             <button className="icon-button notification" aria-label="Notifications" aria-expanded={notificationOpen} onClick={()=>{setNotificationOpen(v=>!v);setProfileMenuOpen(false)}}><Bell size={18}/>{requests.some(r=>r.status!=='Completed'&&((r.due_date&&new Date(r.due_date)<new Date())||r.priority==='High'))&&!readAlerts.includes('crm-alerts')&&<i/>}</button>
             {notificationOpen&&<div className="top-popover notification-popover">
-              <div className="popover-heading"><div><b>Notifications</b><small>Updates from your CRM</small></div><button onClick={()=>{const next=[...readAlerts,'crm-alerts'];setReadAlerts(next);localStorage.setItem('pragati-read-alerts',JSON.stringify(next))}}>Mark all read</button></div>
+              <div className="popover-heading"><div><b>Notifications</b><small>Updates from your CRM</small></div><button onClick={()=>{const next=[...readAlerts,'crm-alerts'];setReadAlerts(next);localStorage.setItem('intenext-crm-read-alerts',JSON.stringify(next))}}>Mark all read</button></div>
               {requests.filter(r=>r.status!=='Completed'&&((r.due_date&&new Date(r.due_date)<new Date())||r.priority==='High')).slice(0,8).map(r=><div className="popover-alert" key={r.id}><span className={r.due_date&&new Date(r.due_date)<new Date()?'alert-dot overdue':'alert-dot priority'}/><div><b>{r.due_date&&new Date(r.due_date)<new Date()?'Overdue request':'High-priority request'}</b><p>{r.title||'Untitled request'}{r.customer_name?' · '+r.customer_name:''}</p><small>{r.status}{r.due_date?' · Due '+dateLabel(r.due_date):''}</small></div></div>)}
               {!requests.some(r=>r.status!=='Completed'&&((r.due_date&&new Date(r.due_date)<new Date())||r.priority==='High'))&&<div className="popover-empty"><Check size={19}/><b>You're all caught up</b><small>No urgent CRM alerts right now.</small></div>}
             </div>}
@@ -215,7 +215,7 @@ function App() {
               <div className="popover-profile"><span className="avatar avatar-purple">{initials(profileName)}</span><div><b>{profileName}</b><small>Workspace admin</small></div></div>
               <button className="popover-menu-item" onClick={()=>{setPage('Settings');setProfileMenuOpen(false)}}><Users size={16}/> Edit profile</button>
               <button className="popover-menu-item" onClick={()=>{setPage('Settings');setProfileMenuOpen(false)}}><Settings size={16}/> Account settings</button>
-              <div className="popover-foot">Pragati Workspace</div>
+              <div className="popover-foot">Intenext CRM Workspace</div>
             </div>}
           </div>
         </div>
@@ -226,11 +226,11 @@ function App() {
       {page==='Requests' && <RequestsPage requests={filteredRequests} setSelected={setSelected} onNew={()=>setModal({type:'request'})} onExport={exportCsv} onDelete={deleteRequest} />}
       {page==='Customers' && <CustomersPage customers={filteredCustomers} onNew={()=>setModal({type:'customer'})} onEdit={c=>setModal({type:'customer', item:c})} onDelete={deleteCustomer} onExport={exportCustomersCsv}/>}
       {page==='Analytics' && <AnalyticsPage api={api} notify={notify}/>}
-      {page==='Settings' && <SettingsPage dark={dark} setDark={setDark} workspaceDraft={workspaceDraft} setWorkspaceDraft={setWorkspaceDraft} profileDraft={profileDraft} setProfileDraft={setProfileDraft} onSave={()=>{const w=workspaceDraft.trim()||'Pragati';const p=profileDraft.trim()||'Workspace Admin';setWorkspaceName(w);setProfileName(p);setWorkspaceDraft(w);setProfileDraft(p);localStorage.setItem('pragati-workspace',w);localStorage.setItem('pragati-profile',p);notify('Settings saved successfully')}} onReset={()=>{setWorkspaceDraft('Pragati');setProfileDraft('Himanshu Kumar');setDark(false);setWorkspaceName('Pragati');setProfileName('Himanshu Kumar');localStorage.removeItem('pragati-workspace');localStorage.removeItem('pragati-profile');localStorage.setItem('pragati-theme','light');notify('Settings reset')}}/>}
-      <footer className="footer"><span>© 2026 Pragati</span><span>Made for teams that move work forward</span></footer>
+      {page==='Settings' && <SettingsPage dark={dark} setDark={setDark} workspaceDraft={workspaceDraft} setWorkspaceDraft={setWorkspaceDraft} profileDraft={profileDraft} setProfileDraft={setProfileDraft} onSave={()=>{const w=workspaceDraft.trim()||'Intenext CRM';const p=profileDraft.trim()||'Workspace Admin';setWorkspaceName(w);setProfileName(p);setWorkspaceDraft(w);setProfileDraft(p);localStorage.setItem('intenext-crm-workspace',w);localStorage.setItem('intenext-crm-profile',p);notify('Settings saved successfully')}} onReset={()=>{setWorkspaceDraft('Intenext CRM');setProfileDraft('Himanshu Kumar');setDark(false);setWorkspaceName('Intenext CRM');setProfileName('Himanshu Kumar');localStorage.removeItem('intenext-crm-workspace');localStorage.removeItem('intenext-crm-profile');localStorage.setItem('intenext-crm-theme','light');notify('Settings reset')}}/>}
+      <footer className="footer"><span>© 2026 Intenext CRM</span><span>Made for teams that move work forward</span></footer>
     </main>
 
-    {!chatOpen && <button className="assistant-launcher" onClick={()=>setChatOpen(true)} aria-label="Open Pragati Assistant"><MessageSquare size={20}/><span>Ask Pragati</span></button>}
+    {!chatOpen && <button className="assistant-launcher" onClick={()=>setChatOpen(true)} aria-label="Open Intenext CRM Assistant"><MessageSquare size={20}/><span>Ask Intenext</span></button>}
     {chatOpen && <CrmAssistant api={api} onClose={()=>setChatOpen(false)} onOpenRequest={async id=>{try{const record=await api(`/requests/${id}`);setSelected(record);setChatOpen(false)}catch(e){notify(e.message||"Unable to open request")}}} onOpenCustomer={name=>{setSearch(name);setPage("Customers");setChatOpen(false)}} />}
     {selected && <RequestDrawer request={requests.find(r=>r.id===selected.id)||selected} onClose={()=>setSelected(null)} onUpdate={updateRequest} onNote={addNote} onDelete={deleteRequest}/>}
     {modal && <Modal type={modal.type} item={modal.item} customers={customers} onClose={()=>setModal(null)} onSave={modal.type==='request'?saveRequest:saveCustomer}/>}
@@ -243,7 +243,7 @@ function App() {
 
 function CrmAssistant({api,onClose,onOpenRequest,onOpenCustomer}) {
  const [question,setQuestion]=useState('');
- const [messages,setMessages]=useState([{role:'assistant',answer:'Hello! I can help you find information in your Pragati CRM. Ask me about customers, requests, overdue work or business insights.'}]);
+ const [messages,setMessages]=useState([{role:'assistant',answer:'Hello! I can help you find information in your Intenext CRM CRM. Ask me about customers, requests, overdue work or business insights.'}]);
  const [loading,setLoading]=useState(false);
  const [sessionHistory,setSessionHistory]=useState([]);
  const endRef=useRef(null);
@@ -272,8 +272,8 @@ function CrmAssistant({api,onClose,onOpenRequest,onOpenCustomer}) {
   </button>
  }
  return <div className="assistant-dock">
-  <section className="assistant-window" role="dialog" aria-label="Pragati Assistant">
-   <header className="assistant-header"><div className="assistant-avatar"><MessageSquare size={19}/></div><div><b>Pragati Assistant</b><small><i/> Gemini AI · Connected to CRM</small></div><button className="icon-button" onClick={onClose}><X size={18}/></button></header>
+  <section className="assistant-window" role="dialog" aria-label="Intenext CRM Assistant">
+   <header className="assistant-header"><div className="assistant-avatar"><MessageSquare size={19}/></div><div><b>Intenext CRM Assistant</b><small><i/> Gemini AI · Connected to CRM</small></div><button className="icon-button" onClick={onClose}><X size={18}/></button></header>
    <div className="assistant-messages">{messages.map((m,i)=><div className={m.role==='user'?'assistant-message user-message':'assistant-message'} key={i}><div className="assistant-bubble">{m.role==='user'?m.question:<><p>{m.answer}</p>{m.recordsLimited&&<small className="assistant-limit-note">Some detailed records are capped; summary totals remain complete.</small>}{m.title&&m.results?.length>0&&<div className="assistant-results"><b>{m.title}</b>{m.results.slice(0,12).map(renderCard)}</div>}{m.insights?.length>0&&<div className="assistant-insights"><b>Key insights</b>{m.insights.map((item,j)=><div key={j}>{item}</div>)}</div>}</>}</div></div>)}{loading&&<div className="assistant-typing">Analysing your CRM records…</div>}<div ref={endRef}/></div>
    {messages.length===1&&<div className="assistant-suggestions"><span>TRY ASKING</span>{suggestions.map(q=><button key={q} onClick={()=>send(q)}>{q}</button>)}</div>}
    <form className="assistant-composer" onSubmit={e=>{e.preventDefault();send()}}><input value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask a question or follow up..." maxLength={300}/><button disabled={!question.trim()||loading}><Send size={17}/></button></form>
@@ -287,7 +287,7 @@ function SettingsPage({dark,setDark,workspaceDraft,setWorkspaceDraft,profileDraf
     <div className="page-heading"><div><div className="eyebrow">PREFERENCES & CONFIGURATION</div><h1>Settings</h1><p>Manage your workspace appearance and profile preferences.</p></div></div>
     <section className="panel settings-panel">
       <div className="settings-section-head"><div className="settings-icon"><Settings size={19}/></div><div><h3>Workspace settings</h3><p>Update how your workspace is identified.</p></div></div>
-      <label className="settings-field">Workspace name<input value={workspaceDraft} onChange={e=>setWorkspaceDraft(e.target.value)} placeholder="Pragati" maxLength={40}/><small>This name appears in your sidebar.</small></label>
+      <label className="settings-field">Workspace name<input value={workspaceDraft} onChange={e=>setWorkspaceDraft(e.target.value)} placeholder="Intenext CRM" maxLength={40}/><small>This name appears in your sidebar.</small></label>
       <div className="settings-divider"/>
       <div className="settings-section-head"><div className="settings-icon"><Users size={19}/></div><div><h3>Profile</h3><p>Set the name displayed in your workspace.</p></div></div>
       <label className="settings-field">Display name<input value={profileDraft} onChange={e=>setProfileDraft(e.target.value)} placeholder="Your name" maxLength={60}/></label>
@@ -332,7 +332,7 @@ function AnalyticsPage({api,notify}) {
     const summary=['Summary',period,data.start_date||'All time',data.end_date,'','',data.total_requests,data.total_customers,data.pending,data.in_progress,data.completed,data.completion_rate,data.overdue,data.priorities?.High||0,data.priorities?.Medium||0,data.priorities?.Low||0,resolution?.average_minutes??'',resolution?.fastest_minutes??'',resolution?.longest_minutes??'',resolution?.resolved_count??0,resolution?.untracked_completed??0,comparison?.total_requests??'',comparison?.total_customers??'',comparison?.completed??'',comparison?.completion_rate??'']
     const trendRows=(data.trend||[]).map(item=>['Daily trend',period,data.start_date||'All time',data.end_date,item.label,item.requests,'','','','','','','','','','','','','','','','','',''])
     const customerRows=(data.top_customers||[]).map(item=>['Top customer',period,data.start_date||'All time',data.end_date,item.name,item.requests,'','','','','','','','','','','','','','','','','',''])
-    downloadCsvFile('pragati-analytics-'+period+'.csv',headers,[summary,...trendRows,...customerRows])
+    downloadCsvFile('intenext-crm-analytics-'+period+'.csv',headers,[summary,...trendRows,...customerRows])
     notify('Analytics report exported')
   }
   return <div className="content analytics-page">
