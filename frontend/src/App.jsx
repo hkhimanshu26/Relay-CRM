@@ -375,7 +375,7 @@ function Dashboard({dashboard:d, requests, customers, setPage, setSelected, onEx
   const total=d?.total_requests||0, max=Math.max(...(d?.trend||[]).map(x=>x.count),1)
   const activityText = a => a.message
   return <div className="content">
-    <div className="welcome-row"><div><div className="eyebrow">SATURDAY, YOUR WORKSPACE</div><h1>Hi, Himanshu</h1><p>Here’s what’s happening across your workspace today.</p></div><div className="analytics-actions"><button className="secondary-button" onClick={onExportReport}><Download size={15}/>Export CRM report</button><button className="primary-button" onClick={()=>setPage('Requests')}><Plus size={17}/> New request</button></div></div>
+    <div className="welcome-row"><div><div className="eyebrow">{new Date().toLocaleDateString(undefined, { weekday: "long" }).toUpperCase()}, YOUR WORKSPACE</div><h1>Hi, Himanshu</h1><p>Here’s what’s happening across your workspace today.</p></div><div className="analytics-actions"><button className="secondary-button" onClick={onExportReport}><Download size={15}/>Export CRM report</button><button className="primary-button" onClick={()=>setPage('Requests')}><Plus size={17}/> New request</button></div></div>
     <div className="status-banner"><div className="status-banner-icon"><Activity size={19}/></div><div><b>{d?.pending||0} requests need your attention</b><p>You have {d?.in_progress||0} in progress and {d?.completed||0} completed. Keep the momentum going.</p></div><button onClick={()=>setPage('Board')}>View board <ArrowUpRight size={15}/></button></div>
     <div className="metric-grid">
       <Metric label="Total requests" value={total} note="Across all customers" icon={<ListTodo/>} tone="violet"/>
