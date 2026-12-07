@@ -848,3 +848,36 @@ td>b{font-size:13px}td small{font-size:10px}
 .app.dark .status-banner-icon,.app.dark .metric-icon.violet{background:#39304F!important;color:#C6B8F0!important}
 .app.dark .analytics-bar-fill,.app.dark .analytics-resolution-bar-row i{background:linear-gradient(90deg,#9B8AD4,#6D5BA5)!important}
 .app.dark .analytics-donut{background:conic-gradient(#9B8AD4 0 calc(var(--pending)*1%),#7666AC calc(var(--pending)*1%) calc(var(--progress)*1%),#6D5BA5 calc(var(--progress)*1%) 100%)!important}
+
+
+/* Intenext CRM logo contrast correction */
+.app .sidebar .brand{
+  background:#FFFFFF!important;
+  border:1px solid #E7E2F0!important;
+  border-radius:12px!important;
+  padding:7px 10px!important;
+  min-height:64px!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+}
+.app .sidebar .brand .brand-logo{
+  width:62px!important;height:50px!important;object-fit:contain!important;flex:none!important;
+}
+.app .sidebar .brand .brand-name{
+  display:inline!important;
+  color:#30265B!important;
+  font-family:'Manrope',sans-serif!important;
+  font-size:16px!important;
+  line-height:1.2!important;
+  font-weight:800!important;
+  letter-spacing:-.35px!important;
+  white-space:nowrap!important;
+}
+@media(max-width:760px){
+ .app .sidebar .brand{min-height:54px!important;padding:4px!important;justify-content:center!important}
+ .app .sidebar .brand .brand-logo{width:48px!important;height:44px!important}
+ .app .sidebar .brand .brand-name{display:none!important}
+}
