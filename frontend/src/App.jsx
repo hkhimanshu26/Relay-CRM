@@ -31,7 +31,7 @@ function App() {
   const [selected, setSelected] = useState(null)
   const [toast, setToast] = useState('')
   const [dark, setDark] = useState(() => (localStorage.getItem('intenext-crm-theme') || localStorage.getItem('pragati-theme')) === 'dark')
-  const [workspaceName, setWorkspaceName] = useState(() => (localStorage.getItem('intenext-crm-workspace') || (localStorage.getItem('pragati-workspace') === 'Pragati' ? 'Intenext CRM' : localStorage.getItem('pragati-workspace')) || 'Intenext CRM')
+  const [workspaceName, setWorkspaceName] = useState(() => localStorage.getItem('intenext-crm-workspace') || (localStorage.getItem('pragati-workspace') === 'Pragati' ? 'Intenext CRM' : localStorage.getItem('pragati-workspace')) || 'Intenext CRM')
   const [workspaceDraft, setWorkspaceDraft] = useState(() => localStorage.getItem('intenext-crm-workspace') || 'Intenext CRM')
   const [profileName, setProfileName] = useState(() => localStorage.getItem('intenext-crm-profile') || localStorage.getItem('pragati-profile') || 'Himanshu Kumar')
   const [profileDraft, setProfileDraft] = useState(() => localStorage.getItem('intenext-crm-profile') || 'Himanshu Kumar')
