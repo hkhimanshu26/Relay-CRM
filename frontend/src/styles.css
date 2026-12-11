@@ -6,7 +6,7 @@
 @media(max-width:420px){.metric-grid{grid-template-columns:1fr 1fr}.metric-value{font-size:21px}.welcome-row{flex-direction:column}.welcome-row .primary-button{align-self:flex-start}.status-banner p{line-height:1.4}.form-row{grid-template-columns:1fr!important}.drawer-head,.drawer-body{padding-left:17px;padding-right:17px}}
 
 
-/* Intenext CRM — refined, accessible visual system */
+/* Relay CRM — refined, accessible visual system */
 :root{font-family:'DM Sans',sans-serif;font-size:15px}
 body{font-size:15px}
 .app{
@@ -161,10 +161,10 @@ td>b{font-size:13px}td small{font-size:10px}
  .latest-info b{font-size:12px}.latest-info small{font-size:10px}
 }
 
-/* Intenext CRM identity */
+/* Pragati identity */
 .brand{gap:11px;padding:0 8px;font-size:29px;letter-spacing:-1.3px;color:#fff}.brand-mark{display:none}.brand-symbol{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:13px;background:linear-gradient(145deg,#293d78,#202b50);box-shadow:inset 0 0 0 1px #5369a0,0 5px 18px #080e2480}.brand-symbol svg{width:36px;height:36px}.brand>span{font-family:'Manrope',sans-serif;font-weight:800}.brand-dot{display:none}
 
-/* Intenext CRM — refined lotus dashboard interface */
+/* Pragati — refined lotus dashboard interface */
 .sidebar{width:258px;padding:28px 16px 18px;background:linear-gradient(180deg,#0d1938 0%,#101e43 58%,#0b1734 100%);border-right:1px solid #26375f;position:relative;overflow:hidden}
 .sidebar:after{content:"";position:absolute;left:-70px;bottom:105px;width:250px;height:120px;border:1px solid #304779;border-radius:50%;transform:rotate(-12deg);opacity:.38;pointer-events:none}
 .brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:2px 8px 23px;border-bottom:1px solid #29395f;letter-spacing:-.8px}
@@ -237,7 +237,7 @@ td>b{font-size:13px}td small{font-size:10px}
 .dark .settings-field input{background:#171d31}
 @media(max-width:760px){.settings-panel{padding:19px}.settings-actions{flex-wrap:wrap}}
 
-/* Richer Intenext CRM sidebar: quick actions and live workspace summary */
+/* Richer Pragati sidebar: quick actions and live workspace summary */
 .sidebar{gap:0}
 .sidebar-quick-create{margin:0 2px 17px;padding:13px;border:1px solid #344b78;border-radius:14px;background:linear-gradient(145deg,#1b3159,#172746);box-shadow:0 8px 22px #060f2455}
 .sidebar-quick-head{display:flex;align-items:center;gap:7px;color:#9eafd0;font-size:9px;letter-spacing:1.2px;font-weight:800;margin-bottom:12px}
@@ -262,7 +262,7 @@ td>b{font-size:13px}td small{font-size:10px}
  .sidebar{gap:0}
 }
 
-/* Intenext CRM visual refresh — warm sage, ivory and terracotta; no blue palette */
+/* Pragati visual refresh — warm sage, ivory and terracotta; no blue palette */
 .app:not(.dark){--bg:#f6f7f1;--surface:#fffefa;--text:#29352f;--muted:#7e8980;--line:#e7e9df;--soft:#f0f2e9;--purple:#718b68;--shadow:0 9px 28px rgba(51,69,47,.055);background:var(--bg);color:var(--text)}
 .app:not(.dark) .sidebar{background:linear-gradient(180deg,#f1f2e9 0%,#e9ede2 100%);color:#344338;border-right:1px solid #dfe4d8}
 .app:not(.dark) .brand>small{color:#7d897d}
@@ -324,7 +324,7 @@ td>b{font-size:13px}td small{font-size:10px}
 .app:not(.dark) .sidebar:after{border-color:#d5dece;opacity:.45}
 @media(max-width:760px){.app:not(.dark) .sidebar{background:#eef0e7}}
 
-/* Intenext CRM signature theme v2: warm porcelain, ink and forest with terracotta accents */
+/* Pragati signature theme v2: warm porcelain, ink and forest with terracotta accents */
 .app:not(.dark){
  --bg:#F5F2EB;--surface:#FFFEFB;--text:#252820;--muted:#77796F;--line:#E7E1D6;--soft:#EEEAE1;--purple:#42634A;--shadow:0 12px 32px rgba(53,49,37,.065);
  background:var(--bg);color:var(--text)
@@ -390,7 +390,7 @@ td>b{font-size:13px}td small{font-size:10px}
 .app:not(.dark) .sidebar:after{border-color:#6E866C;opacity:.25}
 .app:not(.dark) input,.app:not(.dark) select,.app:not(.dark) textarea{accent-color:#456448}
 
-/* Intenext CRM TUF-inspired dark mode: graphite, near-black and restrained amber */
+/* Pragati TUF-inspired dark mode: graphite, near-black and restrained amber */
 .app.dark{
  --bg:#111310;--surface:#1B1E19;--text:#F1F0E9;--muted:#A3A69A;--line:#34382F;--soft:#242820;--purple:#D59A55;--shadow:0 12px 32px rgba(0,0,0,.32);
  background:#111310!important;color:#F1F0E9!important;color-scheme:dark
@@ -519,7 +519,7 @@ td>b{font-size:13px}td small{font-size:10px}
 .app.dark .sidebar-service-row>b{color:#F1F0E9}
 @media(max-width:760px){.sidebar-service-health{display:none}}
 
-/* Intenext CRM CRM assistant */
+/* Pragati CRM assistant */
 .assistant-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(17,20,15,.48);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:20px}
 .assistant-window{width:min(590px,100%);height:min(720px,calc(100vh - 40px));background:#FFFEFB;border:1px solid #E7E1D6;border-radius:20px;box-shadow:0 24px 80px #0003;display:flex;flex-direction:column;overflow:hidden;color:#252820}
 .assistant-header{display:flex;align-items:center;gap:12px;padding:17px 19px;border-bottom:1px solid #E7E1D6;background:#fffefa}
@@ -564,7 +564,7 @@ td>b{font-size:13px}td small{font-size:10px}
 @media(max-width:600px){.assistant-backdrop{padding:0}.assistant-window{height:100dvh;max-height:100dvh;border-radius:0}.assistant-messages{padding:15px}}
 
 
-/* Intenext CRM assistant: persistent bottom-right support widget, theme-aware */
+/* Pragati assistant: persistent bottom-right support widget, theme-aware */
 .sidebar nav{margin-bottom:26px}
 .assistant-launcher{
  position:fixed;right:28px;bottom:26px;z-index:1000;
@@ -731,7 +731,7 @@ td>b{font-size:13px}td small{font-size:10px}
 @media(max-width:600px){.analytics-resolution-section{padding:15px}.analytics-resolution-metrics{grid-template-columns:1fr}.analytics-resolution-card{padding:12px}.analytics-resolution-card strong{font-size:21px}}
 
 
-/* Intenext CRM AI assistant: clickable CRM cards, insights and conversation context */
+/* Pragati AI assistant: clickable CRM cards, insights and conversation context */
 .assistant-result-card{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:inherit;cursor:pointer;font:inherit}
 .assistant-result-card:hover{background:rgba(125,145,105,.10);border-radius:9px;padding-left:8px;padding-right:8px}
 .assistant-result-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
@@ -815,69 +815,3 @@ td>b{font-size:13px}td small{font-size:10px}
 .app.dark .analytics-comparison-section,.app.dark .analytics-resolution-section{background:#1E1A2A;border-color:#393248}
 .app.dark .analytics-comparison-card,.app.dark .analytics-resolution-card,.app.dark .analytics-resolution-trend{background:#292338;border-color:#393248}
 @media(max-width:700px){.brand{min-height:50px}.brand-logo{width:55px;height:45px}.brand-name{font-size:14px}}
-
-
-/* Intenext CRM final brand tokens and component accents */
-.app:not(.dark){
- --bg:#F7F6FA!important;--surface:#FFFFFF!important;--text:#292536!important;
- --muted:#827D91!important;--line:#E9E5F0!important;--soft:#F3F0F8!important;
- --purple:#51418A!important;--shadow:0 8px 28px rgba(48,38,91,.07)!important;
-}
-.app.dark{
- --bg:#14121D!important;--surface:#1E1A2A!important;--text:#F5F2FA!important;
- --muted:#AAA3B9!important;--line:#393248!important;--soft:#292338!important;
- --purple:#9B8AD4!important;--shadow:0 8px 28px rgba(0,0,0,.25)!important;
-}
-.app:not(.dark) .sidebar{background:linear-gradient(180deg,#30265B 0%,#251D49 100%)!important}
-.app:not(.dark) .sidebar-quick-create{background:linear-gradient(145deg,#40336F,#30265B)!important;border-color:rgba(255,255,255,.18)!important}
-.app:not(.dark) .sidebar-insights,.app:not(.dark) .sidebar-service-health{background:rgba(255,255,255,.055)!important;border-color:rgba(255,255,255,.15)!important}
-.app:not(.dark) .primary-button,.app:not(.dark) .assistant-composer button{background:#51418A!important}
-.app:not(.dark) .assistant-header{background:#30265B!important}
-.app:not(.dark) .assistant-launcher{background:linear-gradient(135deg,#51418A,#30265B)!important;border-color:#6D5BA5!important}
-.app:not(.dark) .welcome-row h1 span,.app:not(.dark) .status-banner button,.app:not(.dark) .text-button{color:#51418A!important}
-.app:not(.dark) .status-banner{background:linear-gradient(90deg,#F0ECF8,#FAF9FC)!important;border-color:#E3DCF2!important;color:#30265B!important}
-.app:not(.dark) .status-banner-icon,.app:not(.dark) .metric-icon.violet{background:#EEE9F7!important;color:#51418A!important}
-.app:not(.dark) .analytics-bar-fill,.app:not(.dark) .analytics-resolution-bar-row i{background:linear-gradient(90deg,#9B8AD4,#51418A)!important}
-.app:not(.dark) .analytics-donut{background:conic-gradient(#9B8AD4 0 calc(var(--pending)*1%),#7666AC calc(var(--pending)*1%) calc(var(--progress)*1%),#51418A calc(var(--progress)*1%) 100%)!important}
-.app.dark .sidebar{background:linear-gradient(180deg,#211A3B 0%,#171326 100%)!important}
-.app.dark .sidebar-quick-create,.app.dark .sidebar-insights,.app.dark .sidebar-service-health{background:#292338!important;border-color:#393248!important}
-.app.dark .primary-button,.app.dark .assistant-composer button{background:#6D5BA5!important}
-.app.dark .assistant-header{background:#30265B!important}
-.app.dark .assistant-launcher{background:linear-gradient(135deg,#6D5BA5,#40336F)!important;border-color:#8E7CC8!important}
-.app.dark .status-banner{background:#292338!important;border-color:#393248!important;color:#F5F2FA!important}
-.app.dark .status-banner-icon,.app.dark .metric-icon.violet{background:#39304F!important;color:#C6B8F0!important}
-.app.dark .analytics-bar-fill,.app.dark .analytics-resolution-bar-row i{background:linear-gradient(90deg,#9B8AD4,#6D5BA5)!important}
-.app.dark .analytics-donut{background:conic-gradient(#9B8AD4 0 calc(var(--pending)*1%),#7666AC calc(var(--pending)*1%) calc(var(--progress)*1%),#6D5BA5 calc(var(--progress)*1%) 100%)!important}
-
-
-/* Intenext CRM logo contrast correction */
-.app .sidebar .brand{
-  background:#FFFFFF!important;
-  border:1px solid #E7E2F0!important;
-  border-radius:12px!important;
-  padding:7px 10px!important;
-  min-height:64px!important;
-  display:flex!important;
-  flex-direction:row!important;
-  align-items:center!important;
-  justify-content:flex-start!important;
-  gap:10px!important;
-}
-.app .sidebar .brand .brand-logo{
-  width:62px!important;height:50px!important;object-fit:contain!important;flex:none!important;
-}
-.app .sidebar .brand .brand-name{
-  display:inline!important;
-  color:#30265B!important;
-  font-family:'Manrope',sans-serif!important;
-  font-size:16px!important;
-  line-height:1.2!important;
-  font-weight:800!important;
-  letter-spacing:-.35px!important;
-  white-space:nowrap!important;
-}
-@media(max-width:760px){
- .app .sidebar .brand{min-height:54px!important;padding:4px!important;justify-content:center!important}
- .app .sidebar .brand .brand-logo{width:48px!important;height:44px!important}
- .app .sidebar .brand .brand-name{display:none!important}
-}
